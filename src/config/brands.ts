@@ -22,4 +22,10 @@ export const brands: { name: string; types: string }[] = [
   { name: 'TP-Link Tapo', types: 'Cameras · doorbells' },
   { name: 'Wyze', types: 'Cameras' },
   { name: 'Ajax', types: 'Wireless alarms' },
+  { name: 'Hikvision', types: 'Cameras · recorders' },
+  { name: 'EYEONET', types: 'Cameras · recorders' },
+  { name: 'Axis Communications', types: 'Cameras' },
+  { name: 'Dahua Technology', types: 'Cameras · recorders' },
+  { name: 'VIVOTEK', types: 'Cameras' },
+  { name: 'Bosch', types: 'Cameras · alarms' },
 ];
