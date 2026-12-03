@@ -12,8 +12,10 @@ export const privacySettings = {
   customerRecordRetention: 'as long as required for tax, accounting and legal purposes — generally six years after the end of the tax year they relate to',
   /** Service providers that may process personal information. Keep accurate. */
   processors: [
-    { name: 'Website hosting provider', purpose: 'Serving the website and processing form submissions', location: 'To be confirmed at deployment (for example, Vercel or Netlify, which may process data in the United States)' },
-    { name: 'Resend (email delivery)', purpose: 'Delivering estimate requests to our inbox', location: 'United States' },
+    { name: 'GitHub Pages (website hosting)', purpose: 'Serving the website pages', location: 'United States' },
+    ...(process.env.NEXT_PUBLIC_STATIC_SITE === '1'
+      ? []
+      : [{ name: 'Resend (email delivery)', purpose: 'Delivering estimate requests to our inbox', location: 'United States' }]),
     { name: 'Business email provider', purpose: 'Receiving and storing correspondence', location: 'To be confirmed' },
     { name: 'OpenStreetMap tile servers', purpose: 'Showing the live maps on our homepage and service-area pages', location: 'Operated by the OpenStreetMap Foundation; servers may be outside Canada' },
   ],

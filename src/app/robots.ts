@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 import { business } from '@/config/business';
 import { isProduction } from '@/config/integrations';
 
+export const dynamic = 'force-static';
+
 export default function robots(): MetadataRoute.Robots {
   if (!isProduction()) {
     // Preview / pre-launch: keep every crawler out.

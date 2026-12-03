@@ -69,10 +69,14 @@ const FIELD_STEP: Record<string, number> = {
 const POSTAL = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** True when the site is built as static pages (GitHub Pages): no server to send email. */
+const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === '1';
+
 type Status =
   | { kind: 'editing' }
   | { kind: 'sending' }
   | { kind: 'sent' }
+  | { kind: 'emailed' }
   | { kind: 'failed'; reason: 'delivery_unavailable' | 'delivery_failed' | 'network' | 'rate_limited' | 'other' };
 
 export function EstimateForm({
@@ -181,6 +185,12 @@ export function EstimateForm({
         return showErrors(e);
       }
     }
+    if (STATIC_SITE) {
+      // Static hosting has no server to send from: hand the answers to the
+      // visitor's own email app. We never claim it was received.
+      window.location.assign(`mailto:${email}?subject=${encodeURIComponent('Estimate request')}&body=${encodeURIComponent(summaryText())}`);
+      return setStatus({ kind: 'emailed' });
+    }
     setStatus({ kind: 'sending' });
     try {
       const res = await fetch('/api/estimate', {
@@ -247,6 +257,32 @@ export function EstimateForm({
     );
   }
 
+  if (status.kind === 'emailed') {
+    return (
+      <div className="border-t-4 border-brass bg-paper p-8 sm:p-10" role="status">
+        <h2 ref={resultHeading} tabIndex={-1} className="text-[2rem] outline-none">
+          One more step: press Send in your email
+        </h2>
+        <p className="mt-4 max-w-xl text-[1.08rem]">
+          Your email app should have opened with your answers filled in. Your request reaches us only once you press <strong>Send</strong> there.
+        </p>
+        <p className="mt-3 max-w-xl text-muted">If nothing opened, copy your answers below and email them to us.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a className="btn btn-primary" href={`mailto:${email}?subject=${encodeURIComponent('Estimate request')}&body=${encodeURIComponent(summaryText())}`}>
+            Open email again
+          </a>
+          <button type="button" className="btn btn-secondary" onClick={() => setStatus({ kind: 'editing' })}>
+            Go back and edit
+          </button>
+        </div>
+        <label htmlFor="kt-summary" className="field-label mt-8">
+          Your answers
+        </label>
+        <textarea id="kt-summary" readOnly className="input font-mono text-[0.9rem]" rows={12} value={summaryText()} />
+      </div>
+    );
+  }
+
   if (status.kind === 'failed') {
     const unavailable = status.reason === 'delivery_unavailable';
     return (
@@ -284,7 +320,11 @@ export function EstimateForm({
   const errList = Object.entries(errors).filter(([, m]) => m);
 
   return (
-    <form action="/api/estimate" method="post" noValidate={enhanced} onSubmit={submit} aria-describedby="kt-form-note">
+    <form
+      action={STATIC_SITE ? `mailto:${email}?subject=${encodeURIComponent('Estimate request')}` : '/api/estimate'}
+      method="post"
+      encType={STATIC_SITE ? 'text/plain' : undefined}
+      noValidate={enhanced} onSubmit={submit} aria-describedby="kt-form-note">
       {enhanced && (
         <div className="mb-8">
           <p className="text-[0.95rem] font-bold text-muted" aria-live="polite">
@@ -448,7 +488,7 @@ export function EstimateForm({
           </button>
         ) : (
           <button key="submit" type="submit" className="btn btn-primary" disabled={status.kind === 'sending'} aria-disabled={status.kind === 'sending'}>
-            {status.kind === 'sending' ? 'Sending…' : 'Send estimate request'} <Arrow />
+            {status.kind === 'sending' ? 'Sending…' : STATIC_SITE ? 'Continue to email' : 'Send estimate request'} <Arrow />
           </button>
         )}
       </div>

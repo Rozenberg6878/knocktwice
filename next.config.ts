@@ -10,8 +10,7 @@ const isDev = process.env.NODE_ENV !== 'production';
  * - 'unsafe-inline' for scripts is required by Next.js for statically rendered
  *   pages (its inline bootstrap scripts). A nonce-based policy would force every
  *   page to render dynamically; see README "Security" for the trade-off.
- * - Map tiles are the only external resource, and load only after the visitor
- *   clicks "Show interactive map".
+ * - Map tiles are the only external resource (live maps).
  */
 const csp = [
   "default-src 'self'",
@@ -39,7 +38,10 @@ const securityHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
 ];
 
-const nextConfig: NextConfig = {
+/** STATIC_EXPORT=1 builds plain HTML for GitHub Pages (no server: no headers, redirects or API). */
+const staticExport = process.env.STATIC_EXPORT === '1';
+
+const serverConfig: NextConfig = {
   turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },
   poweredByHeader: false,
   reactStrictMode: true,
@@ -78,5 +80,14 @@ const nextConfig: NextConfig = {
     ];
   },
 };
+
+const nextConfig: NextConfig = staticExport
+  ? {
+      turbopack: serverConfig.turbopack,
+      reactStrictMode: true,
+      output: 'export',
+      images: { unoptimized: true },
+    }
+  : serverConfig;
 
 export default nextConfig;
