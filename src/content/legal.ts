@@ -75,7 +75,7 @@ export const legalPages: LegalPage[] = [
           integrations.analytics.provider
             ? 'We use privacy-focused analytics that do not use advertising cookies. We never send form contents to analytics.'
             : 'This website does not use analytics, advertising or tracking cookies.',
-          `Service-area pages offer an interactive map. The map loads only if you choose to show it; at that point your browser requests map images directly from ${integrations.map.providerName}, which receives your IP address as part of that request.`,
+          `Our homepage and service-area pages show live maps. When a map comes into view, your browser requests map images directly from ${integrations.map.providerName}, which receives your IP address as part of that request. The maps set no cookies.`,
         ],
       },
       {
@@ -263,7 +263,7 @@ export const legalPages: LegalPage[] = [
       {
         heading: 'Third-party maps',
         paragraphs: [
-          `Interactive maps are off until you choose to load them. When you do, your browser contacts ${integrations.map.providerName} to download map images. Their privacy terms apply to that request.`,
+          `Live maps load when they come into view. Your browser then contacts ${integrations.map.providerName} to download map images. They set no cookies; their privacy terms apply to that request.`,
         ],
       },
       { heading: 'Changes', paragraphs: ['If we ever add analytics or other cookies, we will update this notice and our privacy policy first.'] },

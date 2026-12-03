@@ -1,13 +1,18 @@
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
 import { enabledServices, getService, serviceHref } from '@/config/services';
-import { activeLocations, locationHref, regionOrder } from '@/config/locations';
+import { activeLocations, areaMapPoints, locationHref, regionOrder } from '@/config/locations';
 import { pricing } from '@/config/pricing';
 import { generalFaqs } from '@/content/services';
 import { ButtonLink, CheckList, Eyebrow, FaqList, JsonLd, KnockMark, SectionHeader, Arrow } from '@/components/ui';
-import { EntryIllustration, ServiceIllustration } from '@/components/illustrations';
+import { ServiceIllustration } from '@/components/illustrations';
+import { TorontoSkyline } from '@/components/TorontoSkyline';
+import { BrandCarousel } from '@/components/BrandCarousel';
+import { showBrands } from '@/config/brands';
+import { business } from '@/config/business';
+import { integrations } from '@/config/integrations';
+import { LiveMap } from '@/components/LiveMap';
 import { CtaBand, Distinctions, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
-import { AreaLegend, AreaPlot } from '@/components/AreaPlot';
 import { websiteSchema } from '@/lib/schema';
 
 export const metadata = pageMetadata({
@@ -23,6 +28,7 @@ export default function Home() {
   const alarm = getService('wireless-alarm-installation');
   const others = enabledServices().filter((s) => !['security-camera-installation', 'wireless-alarm-installation'].includes(s.slug));
   const areas = activeLocations();
+  const areaPoints = areaMapPoints();
   const faqs = [...generalFaqs[0].items.slice(0, 3), ...generalFaqs[1].items.slice(0, 3)];
 
   return (
@@ -30,42 +36,42 @@ export default function Home() {
       <JsonLd data={websiteSchema()} />
 
       {/* HERO ------------------------------------------------------------ */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="wrap grid items-stretch gap-10 pt-12 pb-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-20 lg:pb-24">
-          <div className="flex flex-col justify-center">
+      <section className="on-dark relative overflow-hidden bg-ink text-ivory">
+        <div className="wrap grid items-center gap-8 pt-12 pb-0 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-16">
+          <div className="max-w-[40rem] lg:pb-16">
             <Eyebrow>Toronto · the GTA · nearby Ontario</Eyebrow>
-            <h1 className="mt-6 text-[2.75rem] leading-[1.04] sm:text-[3.6rem] xl:text-[4.25rem]">
-              Home security cameras, alarms and doorbells — <em className="font-[450] text-brass-deep">installed properly</em>, explained clearly.
+            <h1 className="mt-6 text-[2.6rem] leading-[1.04] sm:text-[3.4rem] xl:text-[3.9rem]">
+              Security cameras, alarms and doorbells for Toronto homes — <em className="font-[450] text-brass-light">installed properly</em>.
             </h1>
-            <p className="mt-7 max-w-[36rem] text-[1.2rem] leading-relaxed text-muted">
-              Knock Twice installs battery cameras, wireless burglar alarms and video doorbells for homeowners in Toronto, the GTA and nearby communities — including equipment you already own. You get a written quote first, careful work, and a walkthrough until you’re comfortable.
+            <p className="mt-7 max-w-[36rem] text-[1.2rem] leading-relaxed text-muted-dark">
+              Knock Twice installs battery cameras, wireless burglar alarms and video doorbells for homeowners across Toronto, the GTA and nearby communities — including equipment you already own. A written quote first, careful work, and a walkthrough before we leave.
             </p>
             <div className="mt-9 flex flex-col gap-3 xs:flex-row">
               <ButtonLink href="/request-an-estimate">Request an estimate</ButtonLink>
-              <ButtonLink href="/services" variant="secondary">
-                Explore our services
-              </ButtonLink>
+              {business.phone ? (
+                <a href={`tel:${business.phone.e164}`} className="btn btn-secondary">
+                  Call {business.phone.display}
+                </a>
+              ) : (
+                <ButtonLink href="/services" variant="secondary">
+                  Explore our services
+                </ButtonLink>
+              )}
             </div>
-            <ul className="mt-10 grid gap-x-8 gap-y-3 border-t border-line pt-6 text-[0.98rem] sm:grid-cols-3">
+            <ul className="mt-10 grid gap-x-8 gap-y-3 border-t border-line-dark pt-6 text-[0.98rem] sm:grid-cols-3">
               {['Written, itemised quotes', 'Your own equipment welcome', 'We never ask for your codes'].map((t) => (
                 <li key={t} className="flex items-start gap-2.5">
-                  <KnockMark className="mt-[0.45rem] h-[0.95rem] w-auto flex-none text-brass" />
+                  <KnockMark className="mt-[0.45rem] h-[0.95rem] w-auto flex-none text-brass-light" />
                   {t}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="on-dark relative flex min-h-[26rem] flex-col justify-between overflow-hidden bg-ink px-6 pt-8 text-ivory sm:px-10">
-            <div className="max-w-xs">
-              <p className="text-[0.8rem] font-bold uppercase tracking-[0.2em] text-brass-light">At your door</p>
-              <p className="mt-3 font-serif text-[1.35rem] leading-snug text-muted-dark">
-                A doorbell where it sees faces. A camera where it sees the step. A walkthrough before we leave.
-              </p>
-            </div>
-            <EntryIllustration className="relative mx-auto mt-6 h-auto w-full max-w-[28rem]" />
-          </div>
+          <TorontoSkyline className="pointer-events-none -mx-5 block h-auto w-[calc(100%+2.5rem)] sm:mx-0 sm:w-full lg:pb-16" />
         </div>
       </section>
+
+      {showBrands && <BrandCarousel />}
 
       {/* SERVICES ---------------------------------------------------------- */}
       <section className="py-20 lg:py-28" aria-labelledby="what-we-install">
@@ -249,12 +255,16 @@ export default function Home() {
               All service areas
             </ButtonLink>
           </div>
-          <figure>
-            <AreaPlot className="h-auto w-full text-ink" />
-            <figcaption className="mt-4">
-              <AreaLegend />
-            </figcaption>
-          </figure>
+          <LiveMap
+            label="Map of the areas we serve across Toronto, the GTA and nearby Ontario"
+            points={areaPoints}
+            tileUrl={integrations.map.tileUrl}
+            attribution={integrations.map.attribution}
+            maxZoom={integrations.map.maxZoom}
+            providerName={integrations.map.providerName}
+            labelFocus={false}
+            fallbackHref="https://www.openstreetmap.org/#map=8/43.85/-79.45"
+          />
         </div>
       </section>
 

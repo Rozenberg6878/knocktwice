@@ -23,7 +23,7 @@ export const business = {
    * Public phone number. Leave null until a real, answered line exists.
    * Example once confirmed: { display: '416-555-0000', e164: '+14165550000' }
    */
-  phone: null as null | { display: string; e164: string },
+  phone: { display: '647-281-4541', e164: '+16472814541' } as null | { display: string; e164: string },
 
   /**
    * Business hours. null = not yet confirmed; the site then says "business hours"

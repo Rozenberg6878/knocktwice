@@ -28,7 +28,8 @@ const axeSummary = {};
 for (const path of pages) {
   const page = await ctx.newPage();
   const errs = [];
-  page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  // Map tiles are third-party; a sandbox without internet can't fetch them (ERR_TUNNEL_CONNECTION_FAILED). Ignore only that.
+  page.on('console', (m) => m.type() === 'error' && !/ERR_TUNNEL_CONNECTION_FAILED|ERR_NAME_NOT_RESOLVED/.test(m.text()) && errs.push(m.text()));
   page.on('pageerror', (e) => errs.push(e.message));
   const res = await page.goto(BASE + path, { waitUntil: 'networkidle' });
   if (res.status() !== 200) { badStatus++; console.log('  status', res.status(), path); }
@@ -38,7 +39,7 @@ for (const path of pages) {
     canonical: document.querySelector('link[rel="canonical"]')?.href,
     h1: document.querySelectorAll('h1').length,
     links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
-    broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src),
+    broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && !i.src.includes('tile.openstreetmap.org')).map((i) => i.src),
     jsonld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { JSON.parse(s.textContent); return true; } catch { return false; } }),
   }));
   if (errs.length) { consoleErrors += errs.length; console.log('  console', path, errs); }
@@ -91,7 +92,7 @@ ok('Organization JSON-LD present without invented address', home.includes('"@typ
 ok('Article JSON-LD on articles', (await (await fetch(BASE + '/resources/preparing-for-installation')).text()).includes('"@type":"Article"'));
 ok('BreadcrumbList on inner pages', published.includes('BreadcrumbList'));
 ok('Open Graph image', home.includes('og:image') && (await fetch(BASE + '/og-image.png')).status === 200);
-ok('no phone number published', !/tel:/.test(home));
+ok('only the owner-confirmed phone number is published', [...home.matchAll(/tel:(\+?\d+)/g)].every((m) => m[1] === '+16472814541') && home.includes('647-281-4541'));
 ok('no fabricated claims', !/(\d+\+? years|testimonial|★|5-star|certified|licensed and insured|guarantee)/i.test(home.replace(/<script[\s\S]*?<\/script>/g, '')));
 ok('pricing hidden by default', !/\$149|\$249/.test(await (await fetch(BASE + '/pricing')).text()));
 const r404 = await fetch(BASE + '/no-such-page');
@@ -209,14 +210,19 @@ const mp = await ctx.newPage();
 const tileReqs = [];
 mp.on('request', (r) => r.url().includes('tile.openstreetmap.org') && tileReqs.push(r.url()));
 await mp.goto(BASE + '/service-areas/barrie', { waitUntil: 'networkidle' });
-ok('map: no third-party requests before opt-in', tileReqs.length === 0);
 ok('map: city name visible as text', await mp.getByRole('heading', { level: 1, name: /Barrie/ }).isVisible());
-await mp.getByRole('button', { name: 'Show interactive map' }).click();
+await mp.locator('.kt-map').scrollIntoViewIfNeeded();
 await mp.locator('.leaflet-container').waitFor({ timeout: 10000 });
 await mp.waitForTimeout(1000);
 const attribution = await mp.locator('.leaflet-control-attribution').innerText();
-const centre = await mp.locator('.leaflet-tooltip').innerText();
-ok('map: Leaflet loads on click, centred on municipality, with attribution', attribution.includes('OpenStreetMap') && centre.includes('Barrie') && tileReqs.length > 0, `${tileReqs.length} tile requests (tiles may not render offline)`);
+const centre = await mp.locator('.leaflet-tooltip').first().innerText();
+const markers = await mp.locator('.leaflet-interactive').count();
+ok('map: live map loads automatically, labelled, with attribution and nearby markers', attribution.includes('OpenStreetMap') && centre.includes('Barrie') && markers >= 4 && tileReqs.length > 0, `${markers} markers, ${tileReqs.length} tile requests (tiles may not render offline)`);
+await mp.goto(BASE + '/', { waitUntil: 'networkidle' });
+await mp.locator('.kt-map').scrollIntoViewIfNeeded();
+await mp.locator('.leaflet-container').waitFor({ timeout: 10000 });
+ok('map: homepage live map shows every active area', (await mp.locator('.leaflet-interactive').count()) >= 30);
+ok('brands: carousel has pause control', await mp.getByRole('button', { name: /Pause the brand slideshow/ }).isVisible());
 
 await browser.close();
 const failed = results.filter((r) => !r.pass);

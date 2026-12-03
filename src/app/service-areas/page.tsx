@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
-import { activeLocations, locationHref, regionDescriptions, regionOrder, torontoCommunities } from '@/config/locations';
+import { activeLocations, areaMapPoints, locationHref, regionDescriptions, regionOrder, torontoCommunities } from '@/config/locations';
 import { Breadcrumbs, SectionHeader } from '@/components/ui';
-import { AreaLegend, AreaPlot } from '@/components/AreaPlot';
+import { LiveMap } from '@/components/LiveMap';
+import { integrations } from '@/config/integrations';
 import { CtaBand } from '@/components/sections';
 
 export const metadata = pageMetadata({
@@ -63,12 +64,16 @@ export default function ServiceAreasPage() {
                 <p>We don’t have offices or staff based in each municipality. Appointment availability and any travel charge are confirmed with your written quote.</p>
               </div>
             </div>
-            <figure>
-              <AreaPlot labelAll={false} className="h-auto w-full text-ink" />
-              <figcaption className="mt-3">
-                <AreaLegend />
-              </figcaption>
-            </figure>
+            <LiveMap
+              label="Map of every area we serve"
+              points={areaMapPoints()}
+              tileUrl={integrations.map.tileUrl}
+              attribution={integrations.map.attribution}
+              maxZoom={integrations.map.maxZoom}
+              providerName={integrations.map.providerName}
+              labelFocus={false}
+              fallbackHref="https://www.openstreetmap.org/#map=8/43.85/-79.45"
+            />
           </div>
         </div>
       </section>

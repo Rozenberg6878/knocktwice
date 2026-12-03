@@ -7,8 +7,8 @@
 
 export const integrations = {
   /**
-   * Interactive maps on service-area pages (Leaflet, loaded only when a visitor
-   * clicks "Show interactive map", so no third-party request happens before that).
+   * Live maps (Leaflet) on the homepage and service-area pages. They load
+   * automatically when the visitor scrolls near them.
    *
    * Default: OpenStreetMap's standard tiles. The OSM Foundation's tile usage
    * policy allows light use with attribution but offers no service guarantee.

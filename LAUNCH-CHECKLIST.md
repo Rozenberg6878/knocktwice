@@ -5,7 +5,8 @@ Run `npm run launch-check` for a live version of this list. Items marked **Block
 ## Business information
 - [ ] **Blocker:** confirm `info@knocktwice.ca` exists and receives mail.
 - [ ] Confirm `knocktwice.ca` is registered to the business.
-- [ ] Decide on a public phone number. Add it only once the line is answered (`business.ts`).
+- [x] Public phone number added: 647-281-4541 (`business.ts`). Make sure it's answered during business hours.
+- [ ] Check the brand list in `src/config/brands.ts`: keep only brands you're happy to install.
 - [ ] Set business hours, and optionally a response-time statement you can always keep.
 - [ ] Legal/registered business name, if different from "Knock Twice Security Systems".
 - [ ] Insurance: add wording only once you hold a certificate. Until then the site says nothing about insurance.

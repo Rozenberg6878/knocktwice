@@ -4,6 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Arrow } from './ui';
+import { business } from '@/config/business';
+
+const PhoneIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+    <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z" />
+  </svg>
+);
 
 export type NavService = { href: string; label: string; short: string };
 
@@ -60,10 +67,10 @@ export function SiteHeader({ services }: { services: NavService[] }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-ivory/95 backdrop-blur-sm supports-[backdrop-filter]:bg-ivory/90">
-      <div className="wrap flex h-[4.75rem] items-center justify-between gap-6">
+      <div className="wrap flex h-[4.75rem] items-center justify-between gap-3 sm:gap-6">
         <Link href="/" className="flex-none" aria-label="Knock Twice Security Systems — home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/lockup-dark.webp" alt="" width={720} height={115} className="h-[2.1rem] w-auto sm:h-[2.35rem]" />
+          <img src="/brand/lockup-dark.webp" alt="" width={720} height={115} className="h-[1.75rem] w-auto xs:h-[2rem] sm:h-[2.35rem]" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -109,15 +116,30 @@ export function SiteHeader({ services }: { services: NavService[] }) {
               key={p.href}
               href={p.href}
               aria-current={isActive(p.href) ? 'page' : undefined}
-              className={`flex min-h-[2.75rem] items-center px-3 font-bold hover:text-brass-deep ${isActive(p.href) ? 'text-brass-deep' : ''}`}
+              className={`flex min-h-[2.75rem] items-center whitespace-nowrap px-3 font-bold hover:text-brass-deep ${isActive(p.href) ? 'text-brass-deep' : ''}`}
             >
               {p.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <Link href="/request-an-estimate" className="btn btn-primary hidden !min-h-[2.75rem] !px-5 sm:inline-flex">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {business.phone && (
+            <>
+              <a href={`tel:${business.phone.e164}`} className="hidden min-h-[2.75rem] items-center gap-2 px-2 font-bold whitespace-nowrap hover:text-brass-deep min-[1360px]:inline-flex">
+                <PhoneIcon />
+                {business.phone.display}
+              </a>
+              <a
+                href={`tel:${business.phone.e164}`}
+                className="inline-flex h-11 w-11 items-center justify-center border-[1.5px] border-ink sm:hidden"
+                aria-label={`Call ${business.phone.display}`}
+              >
+                <PhoneIcon />
+              </a>
+            </>
+          )}
+          <Link href="/request-an-estimate" className="btn btn-primary hidden !min-h-[2.75rem] !px-5 whitespace-nowrap sm:inline-flex">
             Request an estimate
           </Link>
           <button
@@ -171,6 +193,12 @@ export function SiteHeader({ services }: { services: NavService[] }) {
             Request an estimate
             <Arrow />
           </Link>
+          {business.phone && (
+            <a href={`tel:${business.phone.e164}`} className="btn btn-secondary mt-3 w-full">
+              <PhoneIcon />
+              Call {business.phone.display}
+            </a>
+          )}
         </nav>
       </div>
     </header>

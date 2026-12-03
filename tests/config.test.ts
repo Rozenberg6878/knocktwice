@@ -54,7 +54,8 @@ describe('sitemap rules', () => {
 
 describe('launch-safety defaults', () => {
   it('does not publish unconfirmed details', () => {
-    expect(business.phone).toBeNull();
+    // Phone confirmed by the owner: must be a real 10-digit Ontario number in E.164.
+    if (business.phone) expect(business.phone.e164).toMatch(/^\+1\d{10}$/);
     expect(business.threeHourResponseGuarantee).toBe(false);
     expect(business.insurance).toBeNull();
   });

@@ -2,14 +2,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
 import { serviceSchema } from '@/lib/schema';
-import { activeLocations, getLocation, locationHref, nearbyLocations, regionDescriptions, torontoCommunities } from '@/config/locations';
+import { activeLocations, areaMapPoints, getLocation, locationHref, nearbyLocations, regionDescriptions, torontoCommunities } from '@/config/locations';
 import { enabledServices, serviceHref } from '@/config/services';
 import { integrations } from '@/config/integrations';
 import { locationFaqs, metaDescriptionFor, tagConsiderations } from '@/content/locationCopy';
 import { Breadcrumbs, ButtonLink, Eyebrow, FaqList, JsonLd, SectionHeader, Arrow } from '@/components/ui';
 import { CtaBand, ProcessSteps } from '@/components/sections';
-import { AreaPlot } from '@/components/AreaPlot';
-import { ServiceAreaMap } from '@/components/ServiceAreaMap';
+import { LiveMap } from '@/components/LiveMap';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -181,18 +180,15 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
               ))}
             </ul>
           </div>
-          <ServiceAreaMap
-            name={l.name}
-            lat={l.lat}
-            lng={l.lng}
-            zoom={l.zoom}
+          <LiveMap
+            label={`Map of ${l.name} and nearby areas we serve`}
+            points={areaMapPoints(l.slug, nearby.map((n) => n.slug))}
             tileUrl={integrations.map.tileUrl}
             attribution={integrations.map.attribution}
             maxZoom={integrations.map.maxZoom}
             providerName={integrations.map.providerName}
-          >
-            <AreaPlot highlight={l.slug} related={nearby.map((n) => n.slug)} zoomed className="h-full w-full" />
-          </ServiceAreaMap>
+            fallbackHref={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=${l.zoom}/${l.lat}/${l.lng}`}
+          />
         </div>
       </section>
 

@@ -54,6 +54,7 @@ Everything the business might change lives in **`src/config/`**. Edit, commit an
 | Services on/off, specialist services (wired cameras, monitoring, electrical), photo uploads, marketing opt-in | `src/config/services.ts` | Specialist services are off. Turn one on only once you can provide it. |
 | Privacy retention periods and service providers named in the privacy policy | `src/config/privacy.ts` | |
 | Map tile provider, analytics | `src/config/integrations.ts` | No analytics are installed. |
+| Brands in the rotating "Brands we install" strip | `src/config/brands.ts` | List only brands you actually install. Set `showBrands = false` to hide it. |
 | Service page text and FAQs | `src/content/services.ts` | |
 | Advice articles | `src/content/articles.ts` | |
 | Policies | `src/content/legal.ts` | Built from the config, so they stay consistent. |
@@ -118,7 +119,7 @@ Nothing has been published and no services have been bought. When you are ready:
 
 - Secrets live only in server-side environment variables. Nothing secret reaches the browser.
 - Headers (`next.config.ts`): Content-Security-Policy, HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP. `X-Powered-By` is removed.
-- CSP: no third-party scripts. The only external resource is map tiles, which load only after the visitor clicks "Show interactive map". `script-src` includes `'unsafe-inline'` because statically rendered Next.js pages use inline bootstrap scripts. The stricter alternative is a nonce-based CSP via `proxy.ts`, but that forces every page to render dynamically (slower, no CDN caching). The site renders no user-generated content, so the static approach is a reasonable trade-off.
+- CSP: no third-party scripts. The only external resource is OpenStreetMap map tiles for the live maps, which load when a map scrolls into view. `script-src` includes `'unsafe-inline'` because statically rendered Next.js pages use inline bootstrap scripts. The stricter alternative is a nonce-based CSP via `proxy.ts`, but that forces every page to render dynamically (slower, no CDN caching). The site renders no user-generated content, so the static approach is a reasonable trade-off.
 - Dependencies: next, react, zod, leaflet, server-only. `npm audit` reported 0 vulnerabilities at build time.
 - No login, admin area or database. Less to attack.
 

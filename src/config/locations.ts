@@ -932,3 +932,16 @@ export function nearbyLocations(loc: Location, count = 5) {
     .slice(0, count)
     .map((x) => x.l);
 }
+
+/** Points for the live maps. `focus` marks the page's own area. */
+export function areaMapPoints(focusSlug?: string, only?: string[]) {
+  return activeLocations()
+    .filter((l) => !only || only.includes(l.slug) || l.slug === focusSlug)
+    .map((l) => ({
+      name: l.name,
+      lat: l.lat,
+      lng: l.lng,
+      href: locationHref(l.slug),
+      kind: l.slug === focusSlug ? ('focus' as const) : l.group === 'gta' ? ('gta' as const) : ('nearby' as const),
+    }));
+}

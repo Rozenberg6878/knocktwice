@@ -15,7 +15,7 @@ export const privacySettings = {
     { name: 'Website hosting provider', purpose: 'Serving the website and processing form submissions', location: 'To be confirmed at deployment (for example, Vercel or Netlify, which may process data in the United States)' },
     { name: 'Resend (email delivery)', purpose: 'Delivering estimate requests to our inbox', location: 'United States' },
     { name: 'Business email provider', purpose: 'Receiving and storing correspondence', location: 'To be confirmed' },
-    { name: 'OpenStreetMap tile servers', purpose: 'Showing an interactive map — only if you choose to load it', location: 'Operated by the OpenStreetMap Foundation; servers may be outside Canada' },
+    { name: 'OpenStreetMap tile servers', purpose: 'Showing the live maps on our homepage and service-area pages', location: 'Operated by the OpenStreetMap Foundation; servers may be outside Canada' },
   ],
   /** Privacy officer contact (defaults to the business email). */
   privacyContactName: 'Privacy Officer, Knock Twice Security Systems',
