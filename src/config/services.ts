@@ -78,7 +78,7 @@ export const optionalServices = {
   /** Photo uploads on the estimate form. Requires secure storage — see README before enabling. */
   photoUploads: { enabled: false, label: 'Photo uploads on the estimate form' },
   /** Marketing emails. If enabled, the form shows a separate, unchecked opt-in. */
-  marketingEmails: { enabled: false, label: 'Marketing email subscriptions' },
+  marketingEmails: { enabled: true, label: 'Marketing email subscriptions' },
 };
 
 export const enabledServices = () => coreServices.filter((s) => s.enabled);

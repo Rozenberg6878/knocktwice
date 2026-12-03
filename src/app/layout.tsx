@@ -5,6 +5,8 @@ import { business } from '@/config/business';
 import { isProduction } from '@/config/integrations';
 import { enabledServices, serviceHref } from '@/config/services';
 import { SiteHeader } from '@/components/SiteHeader';
+import { PromoBanner } from '@/components/PromoBanner';
+import { holidayOffer, offerEnd } from '@/config/promotions';
 import { SiteFooter } from '@/components/SiteFooter';
 import { JsonLd } from '@/components/ui';
 import { organizationSchema } from '@/lib/schema';
@@ -37,11 +39,18 @@ export const viewport: Viewport = { themeColor: '#faf6ef', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const services = enabledServices().map((s) => ({ href: serviceHref(s.slug), label: s.navLabel, short: s.short }));
   return (
-    <html lang="en-CA" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en-CA" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content
         </a>
+        {/* Marks the page once the holiday offer is over (pages built before the deadline stop showing it) and whether this visitor unlocked it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var d=document.documentElement;if(${holidayOffer.enabled ? 'false' : 'true'}||Date.now()>=${offerEnd()}){d.setAttribute('data-promo-ended','');return}try{if(localStorage.getItem('kt-holiday-unlocked')==='1')d.setAttribute('data-promo-unlocked','')}catch(e){}})()`,
+          }}
+        />
+        <PromoBanner />
         <SiteHeader services={services} />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}

@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Rebuild every night so time-limited offers and dates stay current.
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,10 +29,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Build static site
-        # Keep "preview" until launch: every page is noindex and robots.txt blocks crawlers.
-        # Change to "production" when you're ready to appear in Google.
+        # "production" = visible to Google. Use "preview" to hide the site from search again.
         env:
-          SITE_MODE: preview
+          SITE_MODE: production
         run: bash scripts/build-pages.sh
       - uses: actions/upload-pages-artifact@v3
         with:

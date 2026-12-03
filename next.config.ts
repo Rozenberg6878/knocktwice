@@ -18,7 +18,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${integrations.map.tileHost}`,
   "font-src 'self'",
-  `connect-src 'self'${isDev ? ' ws:' : ''}`,
+  `connect-src 'self' https://api.web3forms.com${isDev ? ' ws:' : ''}`,
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",

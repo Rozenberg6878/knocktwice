@@ -2,35 +2,49 @@
  * PRICING CONFIGURATION — edit prices here and nowhere else.
  *
  * All amounts are provisional LABOUR prices in Canadian dollars. They exclude
- * equipment and applicable tax (HST). Public pricing stays hidden until
- * `published` is set to true by the owner.
+ * equipment and applicable tax (HST): they apply when the customer supplies
+ * the equipment. Set `published: false` to hide them again.
  */
 
 export const pricing = {
-  /** Show dollar amounts publicly? Keep false until the owner confirms the prices. */
-  published: false,
+  /** Show dollar amounts publicly? */
+  published: true,
   currency: 'CAD',
   taxNote: 'plus applicable tax',
 
+  /*
+   * How these were set (December 2026): GTA labour benchmarks from public
+   * price guides, then 15% off. Benchmarks used, before the 15% reduction:
+   *   cameras    ~$175 first camera (incl. visit), ~$100 each additional
+   *              (guides put GTA labour at $100–$200 per camera)
+   *   doorbell   ~$175 standalone, ~$110 added to another install
+   *              (installer guides: $129–$220 typical)
+   *   alarm      ~$350 starter kit; ~$30 contact, ~$35 motion, ~$60 keypad
+   *              (HomeStars: $260–$900 to install an alarm system)
+   *   support    ~$150 visit incl. first hour, ~$85/hour after
+   * Do NOT advertise "15% cheaper than competitors" on the site: a comparative
+   * price claim needs proof that holds up under the Competition Act.
+   * Replace these with your own numbers whenever you like.
+   */
   cameras: {
-    first: 149, // first battery/wireless camera
-    additional: 79, // each additional camera on the same visit
+    first: 149, // first camera (customer-supplied), includes the visit
+    additional: 85, // each additional camera on the same visit
   },
   doorbell: {
     standalone: 149, // battery doorbell on its own visit
-    addOn: 79, // battery doorbell added to another installation
+    addOn: 94, // battery doorbell added to another installation
   },
   alarm: {
-    starter: 249,
-    extraContactSensor: 20,
+    starter: 298,
+    extraContactSensor: 26,
     extraMotionSensor: 30,
-    extraKeypad: 49,
+    extraKeypad: 51,
     /** What the starter installation covers. */
     starterIncludes: { panels: 1, keypads: 1, contactSensors: 4, motionSensors: 1 },
   },
   troubleshooting: {
-    firstHour: 149, // visit including the first hour
-    additionalHourly: 85, // additional approved time, per hour
+    firstHour: 128, // visit including the first hour
+    additionalHourly: 72, // additional approved time, per hour
   },
 } as const;
 

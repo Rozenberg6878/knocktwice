@@ -94,7 +94,7 @@ ok('BreadcrumbList on inner pages', published.includes('BreadcrumbList'));
 ok('Open Graph image', home.includes('og:image') && (await fetch(BASE + '/og-image.png')).status === 200);
 ok('only the owner-confirmed phone number is published', [...home.matchAll(/tel:(\+?\d+)/g)].every((m) => m[1] === '+16472814541') && home.includes('647-281-4541'));
 ok('no fabricated claims', !/(\d+\+? years|testimonial|★|5-star|certified|licensed and insured|guarantee)/i.test(home.replace(/<script[\s\S]*?<\/script>/g, '')));
-ok('pricing hidden by default', !/\$149|\$249/.test(await (await fetch(BASE + '/pricing')).text()));
+ok('published prices match config', (await (await fetch(BASE + '/pricing')).text()).includes('$149'));
 const r404 = await fetch(BASE + '/no-such-page');
 ok('404 page', r404.status === 404 && (await r404.text()).includes('Nobody’s home'));
 const redir = await fetch(BASE + '/quote', { redirect: 'manual' });

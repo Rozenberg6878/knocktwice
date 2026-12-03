@@ -7,6 +7,15 @@
 
 export const integrations = {
   /**
+   * Web3Forms (web3forms.com) delivers the holiday sign-ups and, on static
+   * hosting, estimate requests to info@knocktwice.ca. Its access key is
+   * designed to be public (it only lets people send TO your inbox), so it can
+   * live here. Get one free by entering info@knocktwice.ca at web3forms.com.
+   * null = not set up: forms fall back to opening the visitor's email app.
+   */
+  web3formsKey: null as string | null,
+
+  /**
    * Live maps (Leaflet) on the homepage and service-area pages. They load
    * automatically when the visitor scrolls near them.
    *

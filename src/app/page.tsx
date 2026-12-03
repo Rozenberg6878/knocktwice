@@ -9,6 +9,7 @@ import { ServiceIllustration } from '@/components/illustrations';
 import { TorontoSkyline } from '@/components/TorontoSkyline';
 import { BrandCarousel } from '@/components/BrandCarousel';
 import { showBrands } from '@/config/brands';
+import { HolidayOffer } from '@/components/HolidayOffer';
 import { business } from '@/config/business';
 import { integrations } from '@/config/integrations';
 import { LiveMap } from '@/components/LiveMap';
@@ -70,6 +71,8 @@ export default function Home() {
           <TorontoSkyline className="pointer-events-none -mx-5 block h-auto w-[calc(100%+2.5rem)] sm:mx-0 sm:w-full lg:pb-16" />
         </div>
       </section>
+
+      <HolidayOffer />
 
       {showBrands && <BrandCarousel />}
 

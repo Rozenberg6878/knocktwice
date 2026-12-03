@@ -12,6 +12,7 @@ export const privacySettings = {
   customerRecordRetention: 'as long as required for tax, accounting and legal purposes — generally six years after the end of the tax year they relate to',
   /** Service providers that may process personal information. Keep accurate. */
   processors: [
+    { name: 'Web3Forms (form delivery)', purpose: 'Delivering holiday-offer sign-ups and estimate requests to our inbox', location: 'Service provider outside Canada' },
     { name: 'GitHub Pages (website hosting)', purpose: 'Serving the website pages', location: 'United States' },
     ...(process.env.NEXT_PUBLIC_STATIC_SITE === '1'
       ? []

@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import { calculateLabour, formatPrice, pricing } from '@/config/pricing';
 import { Breadcrumbs, ButtonLink, DashList, SectionHeader } from '@/components/ui';
 import { AssumptionsGrid, CtaBand, IncludedList, PriceTable } from '@/components/sections';
+import { HolidayOffer } from '@/components/HolidayOffer';
 
 export const metadata = pageMetadata({
   title: 'Pricing & Estimates',
@@ -31,12 +32,14 @@ export default function PricingPage() {
         </div>
       </section>
 
+      <HolidayOffer />
+
       <section className="py-20" aria-labelledby="labour-prices">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.4fr]">
           <div>
-            <SectionHeader id="labour-prices" eyebrow="Labour" title={pricing.published ? 'Provisional labour prices' : 'Labour pricing'} />
+            <SectionHeader id="labour-prices" eyebrow="Labour" title={pricing.published ? 'Labour prices' : 'Labour pricing'} />
             <p className="mt-5 text-muted">
-              Prices exclude equipment and applicable tax. Standard mounting supplies, setup, testing and a walkthrough are included.
+              For installing equipment you supply, or equipment we quote separately. Prices exclude equipment and applicable tax. Standard mounting supplies, setup, testing and a walkthrough are included.
             </p>
           </div>
           <PriceTable keys={['cameras', 'doorbell', 'alarm', 'troubleshooting']} />

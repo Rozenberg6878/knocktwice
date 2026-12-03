@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { business } from '@/config/business';
 import { formatPrice, includedInStandardInstall, pricing, pricingAssumptions } from '@/config/pricing';
 import { optionalServices } from '@/config/services';
+import { holidayOffer, holidayPrice, offerActive } from '@/config/promotions';
 import { ButtonLink, CheckList, Eyebrow, KnockMark } from './ui';
 
 export const processSteps = [
@@ -113,8 +114,22 @@ export function PriceTable({ keys, compact = false }: { keys: ('cameras' | 'door
       </div>
     );
   }
+  const promo = offerActive();
   return (
     <div className={`grid gap-8 ${compact ? '' : 'md:grid-cols-2'}`}>
+      {promo && (
+        <>
+          <p className="promo-locked border-l-4 border-brass bg-paper px-4 py-3 text-[0.98rem] md:col-span-2">
+            <strong>{holidayOffer.name}:</strong> {holidayOffer.percentOff}% off all labour until {holidayOffer.endsLabel}.{' '}
+            <Link href="/#holiday-offer" className="link font-bold">
+              Unlock it with your email
+            </Link>
+          </p>
+          <p className="promo-only border-l-4 border-ok bg-paper px-4 py-3 text-[0.98rem] md:col-span-2">
+            <strong>Holiday price unlocked</strong> (code {holidayOffer.code}): regular price crossed out, your price in gold. Valid until {holidayOffer.endsLabel}.
+          </p>
+        </>
+      )}
       {priceRows(keys).map((g) => (
         <div key={g.group}>
           <h3 className="font-sans text-[1rem] font-bold uppercase tracking-[0.14em] text-muted">{g.group}</h3>
@@ -127,7 +142,20 @@ export function PriceTable({ keys, compact = false }: { keys: ('cameras' | 'door
                     {r.label}
                   </th>
                   <td className="whitespace-nowrap text-right font-serif text-[1.35rem]">
-                    {formatPrice(r.price)}
+                    {promo ? (
+                      <>
+                        <span className="promo-regular">
+                          <span className="sr-only">Regular price </span>
+                          {formatPrice(r.price)}
+                        </span>{' '}
+                        <span className="promo-only text-brass-deep">
+                          <span className="sr-only">, holiday price </span>
+                          {formatPrice(holidayPrice(r.price))}
+                        </span>
+                      </>
+                    ) : (
+                      formatPrice(r.price)
+                    )}
                     {r.suffix && <span className="font-sans text-[0.9rem] text-muted">{r.suffix}</span>}
                   </td>
                 </tr>

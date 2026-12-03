@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { integrations } from '@/config/integrations';
+import { holidayOffer, offerActive } from '@/config/promotions';
+import { sendViaWeb3Forms } from '@/lib/web3forms';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Arrow } from './ui';
 
@@ -71,6 +74,15 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** True when the site is built as static pages (GitHub Pages): no server to send email. */
 const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === '1';
+
+/** The visitor unlocked the holiday offer on this device and it's still running. */
+const holidayCode = () => {
+  try {
+    return offerActive() && localStorage.getItem('kt-holiday-unlocked') === '1' ? holidayOffer.code : '';
+  } catch {
+    return '';
+  }
+};
 
 type Status =
   | { kind: 'editing' }
@@ -185,6 +197,16 @@ export function EstimateForm({
         return showErrors(e);
       }
     }
+    if (STATIC_SITE && integrations.web3formsKey) {
+      setStatus({ kind: 'sending' });
+      const ok = await sendViaWeb3Forms(`Estimate request: ${v.services.map((x) => label(opts.services, x)).join(', ')}`, {
+        email: v.email,
+        name: v.name,
+        message: summaryText(),
+        botcheck: (document.getElementById('kt-website') as HTMLInputElement | null)?.value ?? '',
+      });
+      return setStatus(ok ? { kind: 'sent' } : { kind: 'failed', reason: 'delivery_failed' });
+    }
     if (STATIC_SITE) {
       // Static hosting has no server to send from: hand the answers to the
       // visitor's own email app. We never claim it was received.
@@ -198,6 +220,7 @@ export function EstimateForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...v,
+          details: [v.details, holidayCode() && `Holiday code: ${holidayCode()}`].filter(Boolean).join('\n\n'),
           monitoring: opts.monitoring ? v.monitoring || undefined : undefined,
           marketingOptIn: opts.marketing ? v.marketingOptIn : undefined,
           website: (document.getElementById('kt-website') as HTMLInputElement | null)?.value ?? '',
@@ -235,6 +258,8 @@ export function EstimateForm({
       `Timing: ${label(opts.timing, v.timing)}`,
       `Budget: ${v.budget ? label(opts.budget, v.budget) : 'Not given'}`,
       `Details: ${v.details || '—'}`,
+      ...(holidayCode() ? [`Holiday code: ${holidayCode()} (${holidayOffer.percentOff}% off labour)`] : []),
+      ...(opts.marketing ? [`Marketing emails: ${v.marketingOptIn ? 'Yes, opted in' : 'No'}`] : []),
     ].join('\n');
 
   // ------------------------------------------------------------------ results

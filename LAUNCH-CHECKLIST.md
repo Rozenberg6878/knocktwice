@@ -44,3 +44,9 @@ I could not reach external sources from the build environment, so location facts
 ## Content to add over time
 - [ ] Photos of your own completed work, with customer permission. Never present stock photos as your own work.
 - [ ] Customer reviews, but only genuine ones from real customers. Don't add review markup to the site yourself.
+
+## Holiday offer and email list (added)
+- [ ] Get a free Web3Forms access key for info@knocktwice.ca (web3forms.com) and put it in `src/config/integrations.ts` → `web3formsKey`. Until then, sign-ups and estimate requests open the visitor's email app.
+- [ ] Canada's anti-spam law (CASL): every promotional email must show your business name, a **mailing address** (a PO box is fine) and a working unsubscribe link. Add the address to `business.ts` → `mailingAddress` before sending any promotion.
+- [ ] Only email people who ticked the consent box. Keep the sign-up emails: they're your proof of consent.
+- [ ] Offer ends January 15, 2027 (`src/config/promotions.ts`). Don't keep extending it.
