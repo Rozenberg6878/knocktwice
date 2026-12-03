@@ -1,5 +1,5 @@
 # Netlify settings for the Knock Twice site.
-# In Netlify, set "Base directory" to: knock-twice
+# The project is at the top of this repository, so no base directory is needed.
 # Netlify detects Next.js automatically and runs the API route as a function.
 [build]
   command = "npm run build"
