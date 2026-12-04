@@ -3,6 +3,7 @@ import { business } from '@/config/business';
 import { optionalServices } from '@/config/services';
 import { areaOptions, options } from '@/lib/estimateOptions';
 import { emailConfigured } from '@/lib/email';
+import { integrations } from '@/config/integrations';
 import { ESTIMATE_CONFIRMATION } from '@/content/estimateCopy';
 import { Breadcrumbs, CheckList, Eyebrow } from '@/components/ui';
 import { EstimateForm, type FormOptions } from '@/components/EstimateForm';
@@ -29,7 +30,7 @@ export default function RequestEstimatePage() {
     monitoring: optionalServices.professionalMonitoring.enabled ? [...options.monitoring] : null,
     marketing: optionalServices.marketingEmails.enabled,
   };
-  const deliveryReady = emailConfigured();
+  const deliveryReady = emailConfigured() || Boolean(integrations.web3formsKey);
 
   return (
     <section>

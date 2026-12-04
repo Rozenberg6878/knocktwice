@@ -507,7 +507,7 @@ export function EstimateForm({
           </button>
         ) : (
           <button key="submit" type="submit" className="btn btn-primary" disabled={status.kind === 'sending'} aria-disabled={status.kind === 'sending'}>
-            {status.kind === 'sending' ? 'Sending…' : STATIC_SITE ? 'Continue to email' : 'Send estimate request'} <Arrow />
+            {status.kind === 'sending' ? 'Sending…' : STATIC_SITE && !integrations.web3formsKey ? 'Continue to email' : 'Send estimate request'} <Arrow />
           </button>
         )}
       </div>

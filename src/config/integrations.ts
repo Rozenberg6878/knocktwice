@@ -13,7 +13,7 @@ export const integrations = {
    * live here. Get one free by entering info@knocktwice.ca at web3forms.com.
    * null = not set up: forms fall back to opening the visitor's email app.
    */
-  web3formsKey: null as string | null,
+  web3formsKey: '5e7dc046-7556-4453-a912-8bbe9071b52a' as string | null,
 
   /**
    * Live maps (Leaflet) on the homepage and service-area pages. They load
