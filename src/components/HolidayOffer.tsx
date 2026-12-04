@@ -1,38 +1,32 @@
 import { holidayOffer, offerActive } from '@/config/promotions';
-import { Eyebrow } from './ui';
-import { Countdown } from './Countdown';
-import { KnockToUnlock } from './KnockToUnlock';
+import { ButtonLink } from './ui';
 
-/** The holiday offer: live countdown plus the "knock to unlock" email door. */
+/** The holiday offer: one plain, quiet band. No email gate, no countdown. */
 export function HolidayOffer({ id = 'holiday-offer' }: { id?: string }) {
   if (!offerActive()) return null;
   return (
-    <section id={id} className="kt-holiday on-dark promo-live relative overflow-hidden bg-[#14110f] text-ivory" aria-labelledby={`${id}-title`}>
-      <div className="kt-snow" aria-hidden="true" />
-      <div className="wrap relative grid gap-12 py-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-24">
-        <div>
-          <Eyebrow>{holidayOffer.name} · until January 15</Eyebrow>
-          <h2 id={`${id}-title`} className="mt-5 text-[3rem] leading-[1] sm:text-[4.4rem]">
-            Knock twice.
-            <br />
-            <em className="font-[450] text-brass-light">Save {holidayOffer.percentOff}%.</em>
+    <section id={id} className="promo-live border-y border-line bg-paper" aria-labelledby={`${id}-title`}>
+      <div className="wrap flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-2xl">
+          <h2 id={`${id}-title`} className="text-[1.6rem] sm:text-[1.9rem]">
+            {holidayOffer.name}: {holidayOffer.percentOff}% off labour until January 15
           </h2>
-          <p className="mt-6 max-w-lg text-[1.15rem] text-muted-dark">
-            Drop your email through our letterbox and the door opens on {holidayOffer.percentOff}% off every installation and troubleshooting visit: cameras, alarms, doorbells and equipment you already own.
+          <p className="mt-2 text-muted">
+            Use code <strong className="font-mono tracking-[0.08em] text-ink">{holidayOffer.code}</strong> in your estimate request. It’s already filled in for you. Holiday prices are shown on our pricing pages.
           </p>
-          <p className="mt-9 text-[0.8rem] font-bold uppercase tracking-[0.2em] text-brass-light">The door closes in</p>
-          <Countdown size="lg" className="mt-3" />
-          <details className="mt-8 max-w-lg text-[0.9rem] text-muted-dark">
-            <summary className="cursor-pointer font-bold text-ivory">Offer details</summary>
+          <details className="mt-3 text-[0.9rem] text-muted">
+            <summary className="cursor-pointer font-bold text-ink">Offer details</summary>
             <ul className="mt-2 space-y-1">
               {holidayOffer.terms.map((t) => (
                 <li key={t}>· {t}</li>
               ))}
-              <li>· Ends {holidayOffer.endsLabel}, Toronto time.</li>
+              <li>· Send your estimate request before {holidayOffer.endsLabel}, Toronto time; the discount is written into your quote.</li>
             </ul>
           </details>
         </div>
-        <KnockToUnlock />
+        <ButtonLink href="/request-an-estimate" className="flex-none">
+          Request an estimate
+        </ButtonLink>
       </div>
     </section>
   );

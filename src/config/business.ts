@@ -56,8 +56,12 @@ export const business = {
   /** Workmanship warranty wording. null = the site says warranty terms are stated in the written quote. */
   warrantyWording: null as null | string,
 
-  /** Founder / owner details for the About page. Keep null until the owner approves a bio. */
-  founder: null as null | { name: string; role: string; bio: string },
+  /**
+   * Founder / owner details. Shown on the homepage ("Who you'll deal with") and the About page.
+   * Keep null until the owner approves a bio. `photo` is a path under /public, e.g. '/team/maik.jpg'
+   * (a real photo of the owner, roughly square, at least 600px wide).
+   */
+  founder: null as null | { name: string; role: string; bio: string; photo?: string },
 
   /** Legal entity name for the policies, if different from the trading name (e.g. a numbered company). */
   legalEntityName: null as null | string,

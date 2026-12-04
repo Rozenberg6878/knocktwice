@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { holidayOffer, offerEnd } from '@/config/promotions';
-import { Countdown } from './Countdown';
 
 const KEY = 'kt-promo-dismissed';
 const read = () => {
@@ -25,12 +24,11 @@ export function PromoBanner() {
     <aside aria-label={holidayOffer.name} className="relative z-[60] bg-brass-light text-ink">
       <div className="wrap flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-2 pr-12 text-center text-[0.95rem]">
         <p className="font-bold">
-          {holidayOffer.name}: unlock {holidayOffer.percentOff}% off all labour
-          <span className="font-normal"> · ends {holidayOffer.endsLabel.replace(/, \d{4} at .*/, '')}</span>
+          {holidayOffer.name}: {holidayOffer.percentOff}% off all labour with code {holidayOffer.code}
+          <span className="font-normal"> · until {holidayOffer.endsLabel.replace(/, \d{4} at .*/, '')}</span>
         </p>
-        <Countdown />
-        <Link href="/#holiday-offer" className="font-bold underline underline-offset-4">
-          Knock to unlock
+        <Link href="/pricing" className="font-bold underline underline-offset-4">
+          See prices
         </Link>
       </div>
       <button

@@ -42,18 +42,24 @@ export default function RequestEstimatePage() {
             <p className="mt-5 max-w-2xl text-[1.12rem] text-muted">
               A few quick questions, about five minutes. “Not sure” is always a fine answer — that’s what we’re here for. Sending this doesn’t commit you to anything.
             </p>
-            {!deliveryReady && (
-              <div className="mt-8 border-l-4 border-alert bg-[#fbeeea] p-5" role="note">
-                <p className="font-bold">Online requests are being set up.</p>
-                <p className="mt-1">
-                  If the form can’t send your request, it will tell you — nothing is lost. You can always email{' '}
-                  <a className="link font-bold" href={`mailto:${business.email}`}>
-                    {business.email}
-                  </a>{' '}
-                  instead.
-                </p>
-              </div>
-            )}
+            <p className="mt-6 max-w-2xl border-l-4 border-brass bg-paper px-4 py-3" role="note">
+              <strong>Prefer to talk?</strong>{' '}
+              {business.phone ? (
+                <>
+                  Call or text{' '}
+                  <a className="link font-bold" href={`tel:${business.phone.e164}`}>
+                    {business.phone.display}
+                  </a>
+                  , or email{' '}
+                </>
+              ) : (
+                'Email '
+              )}
+              <a className="link font-bold" href={`mailto:${business.email}`}>
+                {business.email}
+              </a>
+              {deliveryReady ? '.' : ' with a photo of the spot and what you want installed.'}
+            </p>
             <div className="mt-10">
               <EstimateForm
                 opts={opts}

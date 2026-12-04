@@ -13,7 +13,7 @@ import { HolidayOffer } from '@/components/HolidayOffer';
 import { business } from '@/config/business';
 import { integrations } from '@/config/integrations';
 import { LiveMap } from '@/components/LiveMap';
-import { CtaBand, Distinctions, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
+import { CtaBand, Distinctions, FounderCard, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
 import { websiteSchema } from '@/lib/schema';
 
 export const metadata = pageMetadata({
@@ -74,6 +74,14 @@ export default function Home() {
 
       <HolidayOffer />
 
+      {business.founder && (
+        <section className="py-16 lg:py-20" aria-label="Who you’ll deal with">
+          <div className="wrap">
+            <FounderCard />
+          </div>
+        </section>
+      )}
+
       {showBrands && <BrandCarousel />}
 
       {/* SERVICES ---------------------------------------------------------- */}
@@ -82,7 +90,7 @@ export default function Home() {
           <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-end">
             <SectionHeader id="what-we-install" eyebrow="What we install" title="Cameras that see what matters. Alarms that tell you when it counts." />
             <p className="max-w-xl text-[1.1rem] text-muted lg:justify-self-end">
-              We focus on battery and wireless equipment for houses, townhomes and condos — the kind you can install without opening walls — and we take the time to set it up well.
+              We install cameras, alarms and doorbells for houses, townhomes and condos, starting with battery and wireless equipment that goes in without opening walls, and we take the time to set it up well.
             </p>
           </div>
 

@@ -2,7 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import { business } from '@/config/business';
 import { optionalServices } from '@/config/services';
 import { Breadcrumbs, ButtonLink, DashList, Eyebrow, KnockMark, SectionHeader } from '@/components/ui';
-import { CtaBand, ProcessSteps } from '@/components/sections';
+import { CtaBand, FounderCard, ProcessSteps } from '@/components/sections';
 
 export const metadata = pageMetadata({
   title: 'About Knock Twice',
@@ -52,13 +52,9 @@ export default function AboutPage() {
             <p>
               That’s how we want to work. We arrive as guests in your home, ask before we drill, and double-check every device before we leave. Security should feel calm and understandable, not intimidating.
             </p>
-            {business.founder && (
-              <p>
-                <strong>{business.founder.name}</strong>, {business.founder.role}. {business.founder.bio}
-              </p>
-            )}
           </div>
         </div>
+        {business.founder && <FounderCard className="wrap mt-16 border-t border-line pt-12" />}
       </section>
 
       <section className="border-y border-line bg-paper py-20" aria-labelledby="principles">

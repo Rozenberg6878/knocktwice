@@ -75,14 +75,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** True when the site is built as static pages (GitHub Pages): no server to send email. */
 const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === '1';
 
-/** The visitor unlocked the holiday offer on this device and it's still running. */
-const holidayCode = () => {
-  try {
-    return offerActive() && localStorage.getItem('kt-holiday-unlocked') === '1' ? holidayOffer.code : '';
-  } catch {
-    return '';
-  }
-};
+/** The holiday offer is still running: pre-fill its code for every visitor. */
+const holidayCode = () => (offerActive() ? holidayOffer.code : '');
 
 type Status =
   | { kind: 'editing' }

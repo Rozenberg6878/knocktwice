@@ -62,7 +62,7 @@ export const serviceContent: Record<ServiceSlug, ServiceContent> = {
     ],
     faqs: [
       { q: 'How many cameras do I need?', a: 'Most homes start with the main entrance and the driveway, then add a back door or side gate if needed. Tell us what you want to see and we’ll suggest the fewest cameras that cover it.' },
-      { q: 'Do you install wired cameras?', a: 'Not at the moment. We focus on battery and wireless cameras, which don’t need cables run through walls. If that changes, we’ll update this page.' },
+      { q: 'Do you install wired cameras?', a: 'Wired camera systems are coming soon. Today we install battery and wireless cameras, which don’t need cables run through walls. Ask in your estimate request and we’ll let you know when we can take on a wired job.' },
       { q: 'Can you install cameras I already bought?', a: 'Yes — that’s one of our core services. We’ll check the model is suitable for where you want it, and let you know before we start if something won’t work well.' },
       { q: 'Will my cameras keep recording if the internet goes down?', a: 'It depends on the model. Some keep recording to local storage and upload later; many need the internet to save clips or send alerts. See our guide on outages for details.' },
     ],

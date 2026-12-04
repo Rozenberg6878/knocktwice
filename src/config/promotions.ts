@@ -21,7 +21,6 @@ export const holidayOffer = {
   code: 'KNOCK30',
   terms: [
     '30% off our listed labour prices for installation and troubleshooting.',
-    'Unlock it with your email, then send your estimate request before the offer ends; the discount is written into your quote.',
     'Equipment, subscriptions, travel charges and tax are not discounted.',
     'Can’t be combined with other offers.',
   ],

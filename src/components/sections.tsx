@@ -126,7 +126,7 @@ export function PriceTable({ keys, compact = false }: { keys: ('cameras' | 'door
             </Link>
           </p>
           <p className="promo-only border-l-4 border-ok bg-paper px-4 py-3 text-[0.98rem] md:col-span-2">
-            <strong>Holiday price unlocked</strong> (code {holidayOffer.code}): regular price crossed out, your price in gold. Valid until {holidayOffer.endsLabel}.
+            <strong>{holidayOffer.name}:</strong> {holidayOffer.percentOff}% off labour with code {holidayOffer.code}, until {holidayOffer.endsLabel}. Holiday price shown in gold.
           </p>
         </>
       )}
@@ -219,5 +219,30 @@ export function CtaBand({ areaName, areaSlug, title, body }: { areaName?: string
         </div>
       </div>
     </section>
+  );
+}
+
+/** "Who you'll deal with": the owner's photo, name and bio. Renders nothing until business.founder is set. */
+export function FounderCard({ className = '' }: { className?: string }) {
+  const f = business.founder;
+  if (!f) return null;
+  return (
+    <div className={`grid items-center gap-8 sm:grid-cols-[12rem_1fr] ${className}`}>
+      {f.photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={f.photo} alt={`${f.name}, ${f.role}`} width={384} height={384} className="aspect-square w-48 rounded-full object-cover" loading="lazy" />
+      )}
+      <div>
+        <Eyebrow>Who you’ll deal with</Eyebrow>
+        <p className="mt-3 font-serif text-[1.9rem] leading-tight">{f.name}</p>
+        <p className="text-[0.95rem] font-bold text-brass-deep">{f.role}</p>
+        <p className="mt-4 max-w-xl text-[1.08rem] text-muted">{f.bio}</p>
+        {business.phone && (
+          <a href={`tel:${business.phone.e164}`} className="link mt-4 inline-block font-bold">
+            Call or text {business.phone.display}
+          </a>
+        )}
+      </div>
+    </div>
   );
 }

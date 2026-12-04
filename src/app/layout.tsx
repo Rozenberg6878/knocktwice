@@ -44,10 +44,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to main content
         </a>
-        {/* Marks the page once the holiday offer is over (pages built before the deadline stop showing it) and whether this visitor unlocked it. */}
+        {/* Marks the page once the holiday offer is over (pages built before the deadline stop showing it) and otherwise shows holiday prices to every visitor. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var d=document.documentElement;if(${holidayOffer.enabled ? 'false' : 'true'}||Date.now()>=${offerEnd()}){d.setAttribute('data-promo-ended','');return}try{if(localStorage.getItem('kt-holiday-unlocked')==='1')d.setAttribute('data-promo-unlocked','')}catch(e){}})()`,
+            __html: `(function(){var d=document.documentElement;if(${holidayOffer.enabled ? 'false' : 'true'}||Date.now()>=${offerEnd()}){d.setAttribute('data-promo-ended','');return}d.setAttribute('data-promo-unlocked','')})()`,
           }}
         />
         <PromoBanner />
