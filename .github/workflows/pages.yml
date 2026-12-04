@@ -33,6 +33,25 @@ jobs:
         env:
           SITE_MODE: production
         run: bash scripts/build-pages.sh
+      # Keep the previous deploys' CSS/JS files online too. A visitor whose
+      # browser still holds the old page (cached for up to 10 minutes) would
+      # otherwise load it with no styling right after a deploy.
+      - name: Restore older static assets
+        uses: actions/cache/restore@v4
+        with:
+          path: static-history
+          key: static-history-${{ github.run_id }}
+          restore-keys: static-history-
+      - name: Merge older static assets into this build
+        run: |
+          mkdir -p static-history
+          cp -rn static-history/. out/_next/static/ || true
+          cp -rn out/_next/static/. static-history/
+      - name: Save static assets for the next deploy
+        uses: actions/cache/save@v4
+        with:
+          path: static-history
+          key: static-history-${{ github.run_id }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
