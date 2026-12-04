@@ -119,12 +119,6 @@ export function PriceTable({ keys, compact = false }: { keys: ('cameras' | 'door
     <div className={`grid gap-8 ${compact ? '' : 'md:grid-cols-2'}`}>
       {promo && (
         <>
-          <p className="promo-locked border-l-4 border-brass bg-paper px-4 py-3 text-[0.98rem] md:col-span-2">
-            <strong>{holidayOffer.name}:</strong> {holidayOffer.percentOff}% off all labour until {holidayOffer.endsLabel}.{' '}
-            <Link href="/#holiday-offer" className="link font-bold">
-              Unlock it with your email
-            </Link>
-          </p>
           <p className="promo-only border-l-4 border-ok bg-paper px-4 py-3 text-[0.98rem] md:col-span-2">
             <strong>{holidayOffer.name}:</strong> {holidayOffer.percentOff}% off labour with code {holidayOffer.code}, until {holidayOffer.endsLabel}. Holiday price shown in gold.
           </p>

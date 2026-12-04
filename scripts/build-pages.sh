@@ -7,4 +7,7 @@ cd "$(dirname "$0")/.."
 rm -rf src/app/api
 export STATIC_EXPORT=1 NEXT_PUBLIC_STATIC_SITE=1
 npx next build
+# Keep CSS/JS files from earlier deploys online, so a browser holding an
+# older cached page still finds its stylesheet (see legacy-static/).
+cp -R --update=none legacy-static/. out/_next/static/
 touch out/.nojekyll
