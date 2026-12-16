@@ -1,6 +1,6 @@
 import { pageMetadata } from '@/lib/seo';
 import { business } from '@/config/business';
-import { areaOptions, options } from '@/lib/estimateOptions';
+import { areaOptions } from '@/lib/estimateOptions';
 import { emailConfigured } from '@/lib/email';
 import { integrations } from '@/config/integrations';
 import { ESTIMATE_CONFIRMATION } from '@/content/estimateCopy';
@@ -17,7 +17,6 @@ export const metadata = pageMetadata({
 export default function RequestEstimatePage() {
   const opts: FormOptions = {
     areas: areaOptions(),
-    services: [...options.services],
   };
   const deliveryReady = emailConfigured() || Boolean(integrations.web3formsKey);
 
@@ -30,7 +29,7 @@ export default function RequestEstimatePage() {
             <Eyebrow>Request an estimate</Eyebrow>
             <h1 className="mt-5 text-[2.5rem] leading-[1.05] sm:text-[3.2rem]">Tell us what you need.</h1>
             <p className="mt-5 max-w-2xl text-[1.12rem] text-muted">
-              Just your name and how to reach you. It takes under a minute, and we’ll ask about the details when we talk. Sending this doesn’t commit you to anything.
+              A few quick yes-or-no questions. It takes under a minute, and we’ll go over the details when we call you. Sending this doesn’t commit you to anything.
             </p>
             <p className="mt-6 max-w-2xl border-l-4 border-brass bg-paper px-4 py-3" role="note">
               <strong>Prefer to talk?</strong>{' '}

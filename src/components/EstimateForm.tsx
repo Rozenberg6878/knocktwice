@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { integrations } from '@/config/integrations';
 import { holidayOffer, offerActive } from '@/config/promotions';
-import { contactKind } from '@/lib/contact';
+import { isPhone, quoteSummary } from '@/lib/contact';
 import { sendViaWeb3Forms } from '@/lib/web3forms';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Arrow } from './ui';
@@ -11,18 +11,25 @@ import { Arrow } from './ui';
 type Opt = { value: string; label: string };
 export type FormOptions = {
   areas: Opt[];
-  services: Opt[];
 };
 
 type Values = {
   name: string;
-  contact: string;
-  services: string[];
+  phone: string;
+  sensors: string;
+  doors: string;
+  windows: string;
+  cameras: string;
+  cameraCount: string;
+  alarmSystem: string;
   area: string;
-  details: string;
 };
 
-const initial: Values = { name: '', contact: '', services: [], area: '', details: '' };
+const initial: Values = { name: '', phone: '', sensors: '', doors: '', windows: '', cameras: '', cameraCount: '', alarmSystem: '', area: '' };
+const YES_NO: Opt[] = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
 
 /** True when the site is built as static pages (GitHub Pages): no server to send email. */
 const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === '1';
@@ -62,15 +69,13 @@ export function EstimateForm({
     startedAt.current = Date.now();
     const params = new URLSearchParams(window.location.search);
     const area = params.get('area');
-    const service = params.get('service');
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEnhanced(true);
     setV((cur) => ({
       ...cur,
       area: area && opts.areas.some((a) => a.value === area) ? area : cur.area,
-      services: service && opts.services.some((s) => s.value === service) ? [service] : cur.services,
     }));
-  }, [opts.areas, opts.services]);
+  }, [opts.areas]);
 
   useEffect(() => {
     if (status.kind === 'sent' || status.kind === 'failed') resultHeading.current?.focus();
@@ -84,7 +89,16 @@ export function EstimateForm({
   function validate(): Record<string, string> {
     const e: Record<string, string> = {};
     if (v.name.trim().length < 2) e.name = 'Please enter your name.';
-    if (!contactKind(v.contact)) e.contact = 'Please enter a phone number or an email address.';
+    if (!isPhone(v.phone)) e.phone = 'Please enter a 10-digit phone number.';
+    if (!v.sensors) e.sensors = 'Please answer yes or no.';
+    if (v.sensors === 'yes') {
+      if (!/^\d{1,3}$/.test(v.doors.trim())) e.doors = 'How many doors? Enter 0 if none.';
+      if (!/^\d{1,3}$/.test(v.windows.trim())) e.windows = 'How many windows? Enter 0 if none.';
+      if (!e.doors && !e.windows && Number(v.doors) + Number(v.windows) < 1) e.doors = 'Please enter at least one door or window.';
+    }
+    if (!v.cameras) e.cameras = 'Please answer yes or no.';
+    if (v.cameras === 'yes' && !(/^\d{1,3}$/.test(v.cameraCount.trim()) && Number(v.cameraCount) >= 1)) e.cameraCount = 'How many cameras?';
+    if (!v.alarmSystem) e.alarmSystem = 'Please answer yes or no.';
     return e;
   }
 
@@ -98,13 +112,11 @@ export function EstimateForm({
       return;
     }
     setErrors({});
-    const isEmail = contactKind(v.contact) === 'email';
     if (STATIC_SITE && integrations.web3formsKey) {
       setStatus({ kind: 'sending' });
-      const services = v.services.map((x) => label(opts.services, x)).join(', ');
-      const ok = await sendViaWeb3Forms(`Estimate request from ${v.name.trim()}${services ? `: ${services}` : ''}`, {
-        ...(isEmail ? { email: v.contact.trim() } : {}),
+      const ok = await sendViaWeb3Forms(`Estimate request from ${v.name.trim()}, ${v.phone.trim()}`, {
         name: v.name,
+        phone: v.phone,
         message: summaryText(),
         botcheck: (document.getElementById('kt-website') as HTMLInputElement | null)?.value ?? '',
       });
@@ -123,7 +135,6 @@ export function EstimateForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...v,
-          details: [v.details, holidayCode() && `Holiday code: ${holidayCode()}`].filter(Boolean).join('\n\n'),
           website: (document.getElementById('kt-website') as HTMLInputElement | null)?.value ?? '',
           startedAt: startedAt.current,
         }),
@@ -147,11 +158,7 @@ export function EstimateForm({
   const label = (list: Opt[], val: string) => list.find((o) => o.value === val)?.label ?? '—';
   const summaryText = () =>
     [
-      `Name: ${v.name}`,
-      `Phone or email: ${v.contact}`,
-      `Looking for: ${v.services.length ? v.services.map((s) => label(opts.services, s)).join(', ') : 'Not given'}`,
-      ...(v.area ? [`Area: ${label(opts.areas, v.area)}`] : []),
-      `Details: ${v.details || '—'}`,
+      quoteSummary(v, v.area ? label(opts.areas, v.area) : undefined),
       ...(holidayCode() ? [`Holiday code: ${holidayCode()} (${holidayOffer.percentOff}% off labour)`] : []),
     ].join('\n');
 
@@ -264,23 +271,39 @@ export function EstimateForm({
       </div>
       {v.area && <input type="hidden" name="area" value={v.area} />}
 
-      <div className="space-y-7">
+      <div className="space-y-8">
         <div className="grid gap-6 sm:grid-cols-2">
           <Field id="name" label="Your name" error={errors.name}>
             <input id="field-name" name="name" className="input" autoComplete="name" required maxLength={100} value={v.name}
               aria-invalid={!!errors.name || undefined} aria-describedby={errors.name ? 'name-error' : undefined} onChange={(e) => set('name', e.target.value)} />
           </Field>
-          <Field id="contact" label="Phone or email" error={errors.contact}>
-            <input id="field-contact" name="contact" className="input" autoComplete="email" required maxLength={254} value={v.contact}
-              aria-invalid={!!errors.contact || undefined} aria-describedby={errors.contact ? 'contact-error' : undefined} onChange={(e) => set('contact', e.target.value)} />
+          <Field id="phone" label="Phone number" error={errors.phone}>
+            <input id="field-phone" name="phone" type="tel" className="input" autoComplete="tel" inputMode="tel" required maxLength={30} value={v.phone}
+              aria-invalid={!!errors.phone || undefined} aria-describedby={errors.phone ? 'phone-error' : undefined} onChange={(e) => set('phone', e.target.value)} />
           </Field>
         </div>
-        <ChoiceGroup name="services" type="checkbox" legend="What do you need? (optional)" options={opts.services}
-          value={v.services}
-          onChange={(val, checked) => set('services', checked ? [...v.services, val] : v.services.filter((x) => x !== val))} />
-        <Field id="details" label="Anything else? (optional)" hint="For example: “2 cameras and a Ring doorbell I already bought.” Please don’t include alarm codes or passwords.">
-          <textarea id="field-details" name="details" className="input" rows={3} maxLength={2000} value={v.details} aria-describedby="details-hint" onChange={(e) => set('details', e.target.value)} />
-        </Field>
+
+        <div>
+          <ChoiceGroup name="sensors" legend="Do you want door and window sensors?" options={YES_NO} value={v.sensors} error={errors.sensors} onChange={(val) => set('sensors', val)} inline />
+          {(!enhanced || v.sensors === 'yes') && (
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:max-w-sm">
+              <NumberField id="doors" label="How many doors?" value={v.doors} error={errors.doors} onChange={(val) => set('doors', val)} />
+              <NumberField id="windows" label="How many windows?" value={v.windows} error={errors.windows} onChange={(val) => set('windows', val)} />
+            </div>
+          )}
+        </div>
+
+        <div>
+          <ChoiceGroup name="cameras" legend="Do you want security cameras?" options={YES_NO} value={v.cameras} error={errors.cameras} onChange={(val) => set('cameras', val)} inline />
+          {(!enhanced || v.cameras === 'yes') && (
+            <div className="mt-4 sm:max-w-[12rem]">
+              <NumberField id="cameraCount" label="How many cameras?" value={v.cameraCount} error={errors.cameraCount} onChange={(val) => set('cameraCount', val)} />
+            </div>
+          )}
+        </div>
+
+        <ChoiceGroup name="alarmSystem" legend="Do you want an in-house security system to lock the house and turn on the alarm?" options={YES_NO}
+          value={v.alarmSystem} error={errors.alarmSystem} onChange={(val) => set('alarmSystem', val)} inline />
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -294,6 +317,16 @@ export function EstimateForm({
         <Link href="/legal/privacy-policy" className="link">privacy policy</Link>. {hoursNote}
       </p>
     </form>
+  );
+}
+
+function NumberField({ id, label, value, error, onChange }: { id: string; label: string; value: string; error?: string; onChange: (v: string) => void }) {
+  return (
+    <Field id={id} label={label} error={error}>
+      <input id={`field-${id}`} name={id} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} className="input" value={value}
+        aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+    </Field>
   );
 }
 
@@ -328,6 +361,7 @@ function ChoiceGroup({
   onChange,
   type = 'radio',
   columns = false,
+  inline = false,
 }: {
   name: string;
   legend: string;
@@ -338,6 +372,7 @@ function ChoiceGroup({
   onChange: (val: string, checked: boolean) => void;
   type?: 'radio' | 'checkbox';
   columns?: boolean;
+  inline?: boolean;
 }) {
   const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined;
   return (
@@ -348,7 +383,7 @@ function ChoiceGroup({
           {hint}
         </span>
       )}
-      <div className={`mt-2 grid gap-2.5 ${columns ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
+      <div className={`mt-2 grid gap-2.5 ${inline ? 'grid-cols-2 sm:max-w-sm' : columns ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {options.map((o) => {
           const checked = Array.isArray(value) ? value.includes(o.value) : value === o.value;
           return (

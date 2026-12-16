@@ -1,54 +1,60 @@
 import { describe, expect, it } from 'vitest';
-import { contactKind, estimateSchema, formDataToInput, summarize } from '@/lib/estimate';
+import { estimateSchema, formDataToInput, isPhone, summarize } from '@/lib/estimate';
 
 const valid = {
   name: 'Sam Example',
-  contact: 'sam@example.com',
-  services: ['cameras', 'doorbell'],
-  details: 'Front door and driveway.',
+  phone: '416 555 0123',
+  sensors: 'yes',
+  doors: '2',
+  windows: '6',
+  cameras: 'yes',
+  cameraCount: '3',
+  alarmSystem: 'no',
 };
 
 describe('estimateSchema', () => {
   it('accepts a complete request', () => expect(estimateSchema.safeParse(valid).success).toBe(true));
-  it('needs only a name and a phone or email', () => {
-    expect(estimateSchema.safeParse({ name: 'Sam', contact: '416-555-0123' }).success).toBe(true);
-    expect(estimateSchema.safeParse({ name: 'Sam', contact: 'sam@example.com' }).success).toBe(true);
+  it('skips the follow-up counts when the answer is no', () => {
+    const r = estimateSchema.parse({ name: 'Sam', phone: '4165550123', sensors: 'no', cameras: 'no', alarmSystem: 'yes', doors: '4' });
+    expect(r.doors).toBe('');
   });
-  it('requires a name and a usable contact', () => {
-    expect(estimateSchema.safeParse({ ...valid, name: '' }).success).toBe(false);
-    const r = estimateSchema.safeParse({ ...valid, contact: 'call me' });
-    expect(r.success).toBe(false);
-    expect(r.error?.issues[0].path).toEqual(['contact']);
-    expect(estimateSchema.safeParse({ ...valid, contact: '555-0123' }).success).toBe(false);
+  it('requires name, phone and all three yes/no answers', () => {
+    for (const k of ['name', 'phone', 'sensors', 'cameras', 'alarmSystem']) {
+      const r = estimateSchema.safeParse({ ...valid, [k]: '' });
+      expect(r.success).toBe(false);
+      expect(r.error?.issues[0].path).toEqual([k]);
+    }
   });
-  it('tells phone numbers from emails', () => {
-    expect(contactKind(' (416) 555-0123 ')).toBe('phone');
-    expect(contactKind('+1 416 555 0123')).toBe('phone');
-    expect(contactKind('a@b.ca')).toBe('email');
-    expect(contactKind('nope')).toBe(null);
+  it('asks how many doors, windows and cameras when the answer is yes', () => {
+    expect(estimateSchema.safeParse({ ...valid, doors: '' }).error?.issues[0].path).toEqual(['doors']);
+    expect(estimateSchema.safeParse({ ...valid, windows: '' }).error?.issues[0].path).toEqual(['windows']);
+    expect(estimateSchema.safeParse({ ...valid, doors: '0', windows: '0' }).success).toBe(false);
+    expect(estimateSchema.safeParse({ ...valid, doors: '0', windows: '3' }).success).toBe(true);
+    expect(estimateSchema.safeParse({ ...valid, cameraCount: '0' }).error?.issues[0].path).toEqual(['cameraCount']);
+    expect(estimateSchema.safeParse({ ...valid, cameraCount: 'lots' }).success).toBe(false);
   });
-  it('rejects unknown option values and areas', () => {
-    expect(estimateSchema.safeParse({ ...valid, services: ['monitoring'] }).success).toBe(false);
+  it('recognises phone numbers', () => {
+    expect(isPhone(' (416) 555-0123 ')).toBe(true);
+    expect(isPhone('+1 416 555 0123')).toBe(true);
+    expect(isPhone('555-0123')).toBe(false);
+    expect(isPhone('sam@example.com')).toBe(false);
+  });
+  it('rejects unknown areas', () => {
     expect(estimateSchema.safeParse({ ...valid, area: 'atlantis' }).success).toBe(false);
     expect(estimateSchema.safeParse({ ...valid, area: 'barrie' }).success).toBe(true);
   });
-  it('rejects oversized text', () => expect(estimateSchema.safeParse({ ...valid, details: 'x'.repeat(2001) }).success).toBe(false));
-  it('strips control characters', () => {
-    const r = estimateSchema.parse({ ...valid, name: 'Sam\u0000 Example' });
-    expect(r.name).toBe('Sam Example');
-  });
+  it('strips control characters', () => expect(estimateSchema.parse({ ...valid, name: 'Sam\u0000 Example' }).name).toBe('Sam Example'));
   it('round-trips a urlencoded form submission', () => {
     const fd = new FormData();
-    for (const [k, v] of Object.entries(valid)) {
-      if (Array.isArray(v)) v.forEach((x) => fd.append(k, x));
-      else fd.append(k, v);
-    }
+    for (const [k, v] of Object.entries(valid)) fd.append(k, v);
     expect(estimateSchema.safeParse(formDataToInput(fd)).success).toBe(true);
   });
-  it('summarises with readable labels', () => {
+  it('summarises the answers', () => {
     const text = summarize(estimateSchema.parse({ ...valid, area: 'barrie' }));
+    expect(text).toContain('Phone: 416 555 0123');
+    expect(text).toContain('Door/window sensors: Yes (2 doors, 6 windows)');
+    expect(text).toContain('Cameras: Yes (3 cameras)');
+    expect(text).toContain('In-house alarm system (arm/lock the house): No');
     expect(text).toContain('Area: Barrie');
-    expect(text).toContain('Phone or email: sam@example.com');
-    expect(text).toContain('Security camera installation, Video doorbell installation');
   });
 });

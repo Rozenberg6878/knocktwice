@@ -126,8 +126,13 @@ async function fillForm(page) {
   const focused = await page.evaluate(() => document.activeElement?.getAttribute('role'));
   ok('form: empty submit shows focused error summary', (await summary.count()) > 0 && focused === 'alert');
   await page.getByLabel('Your name').fill('Test Person');
-  await page.locator('#field-contact').fill('test@example.com');
-  await page.getByLabel('Security camera installation').check();
+  await page.locator('#field-phone').fill('416 555 0123');
+  await page.locator('fieldset#field-sensors').getByLabel('Yes').check();
+  await page.locator('#field-doors').fill('2');
+  await page.locator('#field-windows').fill('5');
+  await page.locator('fieldset#field-cameras').getByLabel('No').check();
+  ok('form: camera count hidden after No', (await page.locator('#field-cameraCount').count()) === 0);
+  await page.locator('fieldset#field-alarmSystem').getByLabel('Yes').check();
   await page.waitForTimeout(3200); // spam filter needs a human-plausible fill time
   await page.getByRole('button', { name: /Send estimate request/ }).click();
 }
@@ -140,7 +145,7 @@ if (MOCK) {
   const text = await page.locator('[role="status"]').innerText();
   ok('form success: exact confirmation wording', text.includes('We’ve received your estimate request. We’ll contact you during business hours to discuss your needs and next steps. Final pricing may require photos or a site visit.'));
   const email = await (await fetch(`${MOCK}/__last`)).json();
-  ok('form success: email delivered with details', email?.text?.includes('Area: Innisfil') && email.reply_to === 'test@example.com' && email.to[0] === 'info@knocktwice.ca', email?.subject);
+  ok('form success: email delivered with details', email?.text?.includes('Area: Innisfil') && email.to[0] === 'info@knocktwice.ca', email?.subject);
 
   await fetch(`${MOCK}/__mode`, { method: 'POST', body: JSON.stringify({ fail: true }) });
   const p2 = await ctx.newPage();
@@ -154,7 +159,8 @@ if (MOCK) {
   const p3 = await nojs.newPage();
   await p3.goto(`${BASE}/request-an-estimate`);
   await p3.fill('input[name="name"]', 'No Script');
-  await p3.fill('input[name="contact"]', '416 555 0123');
+  await p3.fill('input[name="phone"]', '416 555 0123');
+  for (const n of ['sensors', 'cameras', 'alarmSystem']) await p3.locator(`input[name="${n}"][value="no"]`).check();
   await Promise.all([p3.waitForURL('**/received'), p3.click('button[type="submit"]')]);
   ok('no-JS submission works and redirects without personal data in URL', p3.url().endsWith('/request-an-estimate/received'));
 } else {

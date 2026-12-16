@@ -77,21 +77,5 @@ export const areaOptions = () => [
 ];
 
 
-export type EstimateSummaryInput = { name: string; contact: string; services?: string[]; area?: string; details?: string };
-
 export const labelFor = (list: readonly { value: string; label: string }[], v: string | undefined) =>
   list.find((o) => o.value === v)?.label ?? (v || '—');
-
-/** Plain-text summary used in the notification email (and for the visitor to copy if delivery fails). */
-export function summarize(d: EstimateSummaryInput): string {
-  const lines = [
-    `Name: ${d.name}`,
-    `Phone or email: ${d.contact}`,
-    `Looking for: ${d.services?.length ? d.services.map((s) => labelFor(options.services, s)).join(', ') : 'Not given'}`,
-    ...(d.area ? [`Area: ${labelFor(areaOptions(), d.area)}`] : []),
-    '',
-    'Details:',
-    d.details || '—',
-  ];
-  return lines.join('\n');
-}

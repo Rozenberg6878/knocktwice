@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { contactKind, estimateSchema, formDataToInput, labelFor, options, summarize } from '@/lib/estimate';
+import { estimateSchema, formDataToInput, summarize } from '@/lib/estimate';
 import { sendEstimateEmail } from '@/lib/email';
 import { rateLimit } from '@/lib/rateLimit';
 import { business } from '@/config/business';
@@ -91,11 +91,9 @@ export async function POST(req: NextRequest) {
   }
 
   const d = parsed.data;
-  const services = d.services.map((s) => labelFor(options.services, s)).join(', ');
   const result = await sendEstimateEmail({
-    subject: `Estimate request from ${d.name}${services ? `: ${services}` : ''}`,
-    ...(contactKind(d.contact) === 'email' ? { replyTo: d.contact } : {}),
-    text: `New estimate request from ${business.domain}\n\n${summarize(d)}\n\n— Sent by the website estimate form. Reply to this email to answer the customer.`,
+    subject: `Estimate request from ${d.name}, ${d.phone}`,
+    text: `New estimate request from ${business.domain}\n\n${summarize(d)}\n\n— Sent by the website estimate form. Call or text the customer to follow up.`,
   });
 
   if (!result.ok) {
