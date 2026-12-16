@@ -77,35 +77,18 @@ export const areaOptions = () => [
 ];
 
 
-export type EstimateSummaryInput = {
-  name: string; email: string; phone?: string; area: string; postalCode?: string; preferredContact: string;
-  services: string[]; cameraCount: string; sensorCount: string; ownsEquipment: string; monitoring?: string;
-  propertyType: string; storeys: string; timing: string; budget?: string; details?: string; marketingOptIn?: boolean;
-};
+export type EstimateSummaryInput = { name: string; contact: string; services?: string[]; area?: string; details?: string };
 
 export const labelFor = (list: readonly { value: string; label: string }[], v: string | undefined) =>
   list.find((o) => o.value === v)?.label ?? (v || '—');
 
 /** Plain-text summary used in the notification email (and for the visitor to copy if delivery fails). */
 export function summarize(d: EstimateSummaryInput): string {
-  const area = labelFor(areaOptions(), d.area);
   const lines = [
     `Name: ${d.name}`,
-    `Email: ${d.email}`,
-    `Phone: ${d.phone || '—'}`,
-    `Preferred contact: ${labelFor(options.preferredContact, d.preferredContact)}`,
-    `Municipality: ${area}`,
-    `Postal code: ${d.postalCode ? d.postalCode.toUpperCase() : '—'}`,
-    '',
-    `Services: ${d.services.map((s) => labelFor(options.services, s)).join(', ')}`,
-    `Approx. cameras: ${labelFor(options.cameraCount, d.cameraCount)}`,
-    `Approx. door/window sensors: ${labelFor(options.sensorCount, d.sensorCount)}`,
-    `Owns equipment: ${labelFor(options.ownsEquipment, d.ownsEquipment)}`,
-    ...(d.monitoring ? [`Monitoring interest: ${labelFor(options.monitoring, d.monitoring)}`] : []),
-    `Property: ${labelFor(options.propertyType, d.propertyType)}, ${labelFor(options.storeys, d.storeys)}`,
-    `Timing: ${labelFor(options.timing, d.timing)}`,
-    `Budget: ${d.budget ? labelFor(options.budget, d.budget) : 'Not given'}`,
-    ...(d.marketingOptIn !== undefined ? [`Marketing emails opt-in: ${d.marketingOptIn ? 'Yes' : 'No'}`] : []),
+    `Phone or email: ${d.contact}`,
+    `Looking for: ${d.services?.length ? d.services.map((s) => labelFor(options.services, s)).join(', ') : 'Not given'}`,
+    ...(d.area ? [`Area: ${labelFor(areaOptions(), d.area)}`] : []),
     '',
     'Details:',
     d.details || '—',

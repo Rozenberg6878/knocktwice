@@ -202,7 +202,7 @@ export function CtaBand({ areaName, areaSlug, title, body }: { areaName?: string
           </h2>
           <p className="mt-5 max-w-xl text-[1.1rem] text-muted-dark">
             {body ??
-              'Send a short estimate request — it takes a few minutes and commits you to nothing. We’ll reply during business hours to talk through your options and next steps.'}
+              'Send a short estimate request — it takes under a minute and commits you to nothing. We’ll reply during business hours to talk through your options and next steps.'}
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row md:flex-col md:items-start">

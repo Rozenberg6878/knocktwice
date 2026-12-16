@@ -1,6 +1,5 @@
 import { pageMetadata } from '@/lib/seo';
 import { business } from '@/config/business';
-import { optionalServices } from '@/config/services';
 import { areaOptions, options } from '@/lib/estimateOptions';
 import { emailConfigured } from '@/lib/email';
 import { integrations } from '@/config/integrations';
@@ -11,7 +10,7 @@ import { EstimateForm, type FormOptions } from '@/components/EstimateForm';
 export const metadata = pageMetadata({
   title: 'Request an Estimate',
   description:
-    'Request a no-obligation estimate for security camera, wireless alarm or video doorbell installation in Toronto, the GTA and nearby communities. Takes a few minutes.',
+    'Request a no-obligation estimate for security camera, wireless alarm or video doorbell installation in Toronto, the GTA and nearby communities. Takes under a minute.',
   path: '/request-an-estimate',
 });
 
@@ -19,16 +18,6 @@ export default function RequestEstimatePage() {
   const opts: FormOptions = {
     areas: areaOptions(),
     services: [...options.services],
-    cameraCount: [...options.cameraCount],
-    sensorCount: [...options.sensorCount],
-    ownsEquipment: [...options.ownsEquipment],
-    propertyType: [...options.propertyType],
-    storeys: [...options.storeys],
-    timing: [...options.timing],
-    budget: [...options.budget],
-    preferredContact: [...options.preferredContact],
-    monitoring: optionalServices.professionalMonitoring.enabled ? [...options.monitoring] : null,
-    marketing: optionalServices.marketingEmails.enabled,
   };
   const deliveryReady = emailConfigured() || Boolean(integrations.web3formsKey);
 
@@ -41,7 +30,7 @@ export default function RequestEstimatePage() {
             <Eyebrow>Request an estimate</Eyebrow>
             <h1 className="mt-5 text-[2.5rem] leading-[1.05] sm:text-[3.2rem]">Tell us what you need.</h1>
             <p className="mt-5 max-w-2xl text-[1.12rem] text-muted">
-              A few quick questions, about five minutes. “Not sure” is always a fine answer — that’s what we’re here for. Sending this doesn’t commit you to anything.
+              Just your name and how to reach you. It takes under a minute, and we’ll ask about the details when we talk. Sending this doesn’t commit you to anything.
             </p>
             <p className="mt-6 max-w-2xl border-l-4 border-brass bg-paper px-4 py-3" role="note">
               <strong>Prefer to talk?</strong>{' '}

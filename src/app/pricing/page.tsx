@@ -93,7 +93,7 @@ export default function PricingPage() {
             <h2 className="text-[1.75rem]">How estimates work</h2>
             <ol className="mt-6 space-y-5">
               {[
-                ['Request', 'Tell us what you need using the estimate form. It takes a few minutes.'],
+                ['Request', 'Tell us what you need using the estimate form. It takes under a minute.'],
                 ['Clarify', 'We contact you during business hours. We may ask for photos of doors, walls or mounting spots.'],
                 ['Site visit if needed', 'Some homes need a short visit before we can price accurately — for example unusual surfaces or heights.'],
                 ['Written quote', 'You receive an itemised written quote with assumptions, exclusions and any travel charge. Nothing is booked until you accept it.'],

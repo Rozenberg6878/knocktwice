@@ -11,7 +11,7 @@ export function emailConfigured() {
 }
 
 /** Sends the estimate notification to the business inbox via Resend's HTTPS API. */
-export async function sendEstimateEmail(opts: { subject: string; text: string; replyTo: string }): Promise<DeliveryResult> {
+export async function sendEstimateEmail(opts: { subject: string; text: string; replyTo?: string }): Promise<DeliveryResult> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.ESTIMATE_FROM_EMAIL;
   const to = process.env.ESTIMATE_TO_EMAIL || business.email;
@@ -25,7 +25,7 @@ export async function sendEstimateEmail(opts: { subject: string; text: string; r
       body: JSON.stringify({
         from,
         to: [to],
-        reply_to: oneLine(opts.replyTo),
+        ...(opts.replyTo ? { reply_to: oneLine(opts.replyTo) } : {}),
         subject: oneLine(opts.subject),
         text: opts.text,
         html: `<pre style="font:15px/1.5 -apple-system,Segoe UI,sans-serif;white-space:pre-wrap">${escapeHtml(opts.text)}</pre>`,

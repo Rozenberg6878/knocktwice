@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { estimateSchema, formDataToInput, labelFor, areaOptions, options, summarize } from '@/lib/estimate';
+import { contactKind, estimateSchema, formDataToInput, labelFor, options, summarize } from '@/lib/estimate';
 import { sendEstimateEmail } from '@/lib/email';
 import { rateLimit } from '@/lib/rateLimit';
 import { business } from '@/config/business';
@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_BYTES = 32 * 1024;
-const MIN_FILL_MS = 4000; // humans can't complete four steps faster than this
+const MIN_FILL_MS = 3000; // humans can't fill in the form faster than this
 
 type ApiError = 'invalid' | 'rate_limited' | 'too_large' | 'forbidden' | 'delivery_unavailable' | 'delivery_failed' | 'bad_request';
 
@@ -91,11 +91,10 @@ export async function POST(req: NextRequest) {
   }
 
   const d = parsed.data;
-  const area = labelFor(areaOptions(), d.area);
   const services = d.services.map((s) => labelFor(options.services, s)).join(', ');
   const result = await sendEstimateEmail({
-    subject: `Estimate request: ${services} — ${area}`,
-    replyTo: d.email,
+    subject: `Estimate request from ${d.name}${services ? `: ${services}` : ''}`,
+    ...(contactKind(d.contact) === 'email' ? { replyTo: d.contact } : {}),
     text: `New estimate request from ${business.domain}\n\n${summarize(d)}\n\n— Sent by the website estimate form. Reply to this email to answer the customer.`,
   });
 
