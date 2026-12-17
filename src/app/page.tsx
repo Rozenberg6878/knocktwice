@@ -16,6 +16,7 @@ import { LiveMap } from '@/components/LiveMap';
 import { CtaBand, Distinctions, FounderCard, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
 import { websiteSchema } from '@/lib/schema';
 import { BringOrSupply } from '@/components/BringOrSupply';
+import { CoverageScene } from '@/components/CoverageScene';
 
 export const metadata = pageMetadata({
   title: 'Knock Twice Security Systems | Camera, Alarm & Doorbell Installation in Toronto & the GTA',
@@ -129,6 +130,28 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* COVERAGE (3D) ------------------------------------------------------ */}
+      <section className="on-dark overflow-hidden bg-ink text-ivory" aria-labelledby="coverage">
+        <div className="wrap grid gap-10 py-20 lg:grid-cols-[0.85fr_1.25fr] lg:items-center lg:py-24">
+          <div>
+            <Eyebrow>Planned, not guessed</Eyebrow>
+            <h2 id="coverage" className="mt-4 text-[2.2rem] sm:text-[2.9rem]">
+              Every camera placed for what it needs to see.
+            </h2>
+            <p className="mt-5 max-w-xl text-[1.1rem] text-muted-dark">
+              The driveway, the front door, the side path, the back yard. Before anything goes on a wall, we agree where each camera goes and what it should cover, then check the view and the Wi-Fi at every spot.
+            </p>
+            <ButtonLink href="/build-your-system" className="mt-9">
+              Build your system
+            </ButtonLink>
+          </div>
+          <CoverageScene
+            className="aspect-[4/3] w-full"
+            label="3D model of a two-storey home turning slowly, with outdoor cameras at its corners and the area each one covers shown in brass"
+          />
         </div>
       </section>
 
