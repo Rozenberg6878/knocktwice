@@ -15,6 +15,7 @@ import { integrations } from '@/config/integrations';
 import { LiveMap } from '@/components/LiveMap';
 import { CtaBand, Distinctions, FounderCard, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
 import { websiteSchema } from '@/lib/schema';
+import { BringOrSupply } from '@/components/BringOrSupply';
 
 export const metadata = pageMetadata({
   title: 'Knock Twice Security Systems | Camera, Alarm & Doorbell Installation in Toronto & the GTA',
@@ -45,22 +46,17 @@ export default function Home() {
               Security cameras, alarms and doorbells for Toronto homes — <em className="font-[450] text-brass-light">installed properly</em>.
             </h1>
             <p className="mt-7 max-w-[36rem] text-[1.2rem] leading-relaxed text-muted-dark">
-              Knock Twice installs battery cameras, wireless burglar alarms and video doorbells for homeowners across Toronto, the GTA and nearby communities — including equipment you already own. A written quote first, careful work, and a walkthrough before we leave.
+              <strong className="text-ivory">Already bought cameras? We install them. Don’t have any yet? We supply the right ones and install them.</strong>{' '}
+              Battery cameras, wireless burglar alarms and video doorbells for homeowners across Toronto, the GTA and nearby communities. A written quote first, careful work, and a walkthrough before we leave.
             </p>
             <div className="mt-9 flex flex-col gap-3 xs:flex-row">
-              <ButtonLink href="/request-an-estimate">Request an estimate</ButtonLink>
-              {business.phone ? (
-                <a href={`tel:${business.phone.e164}`} className="btn btn-secondary">
-                  Call {business.phone.display}
-                </a>
-              ) : (
-                <ButtonLink href="/services" variant="secondary">
-                  Explore our services
-                </ButtonLink>
-              )}
+              <ButtonLink href="/build-your-system">See packages</ButtonLink>
+              <ButtonLink href="/request-an-estimate" variant="secondary">
+                Request an estimate
+              </ButtonLink>
             </div>
             <ul className="mt-10 grid gap-x-8 gap-y-3 border-t border-line-dark pt-6 text-[0.98rem] sm:grid-cols-3">
-              {['Written, itemised quotes', 'Your own equipment welcome', 'We never ask for your codes'].map((t) => (
+              {['Your equipment, or we supply it', 'Written, itemised quotes', 'We never ask for your codes'].map((t) => (
                 <li key={t} className="flex items-start gap-2.5">
                   <KnockMark className="mt-[0.45rem] h-[0.95rem] w-auto flex-none text-brass-light" />
                   {t}
@@ -81,6 +77,9 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* BRING YOUR OWN OR WE SUPPLY + PACKAGES ---------------------------- */}
+      <BringOrSupply />
 
       {showBrands && <BrandCarousel />}
 
@@ -151,7 +150,7 @@ export default function Home() {
             </p>
             <dl className="mt-8 grid gap-6 sm:grid-cols-3">
               {[
-                ['Same labour price', 'Our prices are for labour, so supplying your own equipment costs you nothing extra.'],
+                ['Same labour price', 'Installation costs the same whether you bought the equipment or we supply it.'],
                 ['Honest compatibility', 'If something won’t work well where you want it, we tell you before the visit.'],
                 ['Your accounts', 'Apps and accounts stay in your name. You enter your own passwords.'],
               ].map(([t, d]) => (
@@ -203,10 +202,10 @@ export default function Home() {
             <SectionHeader
               id="pricing-preview"
               eyebrow="Pricing"
-              title="Clear labour pricing. Equipment listed separately."
+              title="Clear labour pricing. Your equipment, or ours."
               intro={
                 pricing.published
-                  ? 'Provisional labour prices for common jobs. They exclude equipment and tax, and assume ordinary access and mounting surfaces.'
+                  ? 'Provisional labour prices for common jobs. If we supply the equipment, it’s added as its own line. Prices exclude tax and assume ordinary access and mounting surfaces.'
                   : 'Every quote separates labour from equipment and states its assumptions up front.'
               }
             />

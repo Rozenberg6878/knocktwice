@@ -55,7 +55,7 @@ export const serviceContent: Record<ServiceSlug, ServiceContent> = {
       { title: 'Respect privacy', body: 'Cameras should focus on your own property. We help you aim and mask views so you are not recording neighbours’ yards or windows more than necessary.' },
     ],
     notIncluded: [
-      'Cameras, mounts, solar panels and batteries (equipment is separate)',
+      'Equipment, unless you ask us to supply it (then it’s its own line in your quote)',
       'Running cables or wired/PoE camera systems',
       'Electrical work or new outlets',
       'Cloud storage or app subscriptions',
@@ -202,7 +202,7 @@ export const serviceContent: Record<ServiceSlug, ServiceContent> = {
       'Wired, PoE or hard-wired systems',
     ],
     faqs: [
-      { q: 'Do you charge differently if I supply the equipment?', a: 'No. Our prices are for labour, so they are the same whether you bought the equipment or we help you choose it. Equipment is always separate.' },
+      { q: 'Do you charge differently if I supply the equipment?', a: 'No. Installation costs the same whether you bought the equipment yourself or we supply it. If we supply it, the equipment is listed as its own line in your quote.' },
       { q: 'What if a device is faulty?', a: 'We’ll tell you what we found and stop work on that device. You can then return or exchange it with the seller or manufacturer.' },
       { q: 'Which brands do you install?', a: 'We work with common consumer battery and wireless camera, doorbell and alarm systems. We aren’t affiliated with any manufacturer. Tell us the brand and model and we’ll confirm before booking.' },
     ],
@@ -258,7 +258,7 @@ export const generalFaqs: { group: string; items: Faq[] }[] = [
     group: 'Getting started',
     items: [
       { q: 'How do I get a price?', a: 'Send an estimate request with what you need and where you live. We’ll contact you to talk it through and send a written quote. Some jobs need photos or a short site visit before the price is final.' },
-      { q: 'Do I have to buy equipment from you?', a: 'No. We install equipment you already own, and our prices cover labour only. If you haven’t bought anything yet, we can explain what to look for.' },
+      { q: 'Do I have to buy equipment from you?', a: 'No. We install equipment you already own. If you haven’t bought anything yet, we can supply it for you. Either way, the installation price is the same, and any equipment we supply is listed separately in your quote.' },
       { q: 'Which areas do you serve?', a: 'Toronto, the GTA municipalities of Peel, York, Durham and Halton, plus nearby communities including Barrie, Innisfil, Bradford West Gwillimbury, Orillia and Hamilton. Appointment availability and any travel charge are confirmed with your quote.' },
       { q: 'Is the estimate request a commitment?', a: 'No. It simply starts the conversation. You decide after you’ve seen the written quote.' },
     ],

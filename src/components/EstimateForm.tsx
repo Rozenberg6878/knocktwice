@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { integrations } from '@/config/integrations';
 import { holidayOffer, offerActive } from '@/config/promotions';
 import { isPhone, quoteSummary } from '@/lib/contact';
+import { decodeBuild, encodeBuild, estimateBuild, getPackage, type BuildConfig } from '@/lib/builder';
+import { options as formOptions } from '@/lib/estimateOptions';
+import { builderSettings, formatPrice } from '@/config/pricing';
 import { sendViaWeb3Forms } from '@/lib/web3forms';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Arrow } from './ui';
@@ -22,10 +25,15 @@ type Values = {
   cameras: string;
   cameraCount: string;
   alarmSystem: string;
+  equipment: string;
   area: string;
+  build: string;
 };
 
-const initial: Values = { name: '', phone: '', sensors: '', doors: '', windows: '', cameras: '', cameraCount: '', alarmSystem: '', area: '' };
+const initial: Values = { name: '', phone: '', sensors: '', doors: '', windows: '', cameras: '', cameraCount: '', alarmSystem: '', equipment: '', area: '', build: '' };
+const EQUIPMENT: Opt[] = formOptions.ownsEquipment.map((o) => ({ value: o.value, label: o.label }));
+const MODE_TO_EQUIPMENT = { own: 'yes', supply: 'no', mix: 'some' } as const;
+const EQUIPMENT_TO_MODE: Record<string, 'own' | 'supply' | 'mix'> = { yes: 'own', no: 'supply', some: 'mix' };
 const YES_NO: Opt[] = [
   { value: 'yes', label: 'Yes' },
   { value: 'no', label: 'No' },
@@ -69,11 +77,14 @@ export function EstimateForm({
     startedAt.current = Date.now();
     const params = new URLSearchParams(window.location.search);
     const area = params.get('area');
+    // A configuration from the "Build your system" page: item counts only.
+    const cfg = params.has('mode') ? decodeBuild(params) : null;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEnhanced(true);
     setV((cur) => ({
       ...cur,
       area: area && opts.areas.some((a) => a.value === area) ? area : cur.area,
+      ...(cfg ? prefillFromBuild(cfg) : {}),
     }));
   }, [opts.areas]);
 
@@ -82,7 +93,16 @@ export function EstimateForm({
   }, [status.kind]);
 
   const set = <K extends keyof Values>(k: K, val: Values[K]) => {
-    setV((cur) => ({ ...cur, [k]: val }));
+    setV((cur) => {
+      const next = { ...cur, [k]: val };
+      // Keep a configured system consistent with the "already have the equipment?" answer.
+      if (k === 'equipment' && cur.build) {
+        const cfg = decodeBuild(cur.build);
+        const mode = EQUIPMENT_TO_MODE[val as string];
+        if (cfg && mode && cfg.mode !== mode) next.build = encodeBuild({ ...cfg, mode });
+      }
+      return next;
+    });
     if (errors[k]) setErrors((e) => ({ ...e, [k]: '' }));
   };
 
@@ -99,6 +119,7 @@ export function EstimateForm({
     if (!v.cameras) e.cameras = 'Please answer yes or no.';
     if (v.cameras === 'yes' && !(/^\d{1,3}$/.test(v.cameraCount.trim()) && Number(v.cameraCount) >= 1)) e.cameraCount = 'How many cameras?';
     if (!v.alarmSystem) e.alarmSystem = 'Please answer yes or no.';
+    if (!v.equipment) e.equipment = 'Please tell us if you already have the equipment.';
     return e;
   }
 
@@ -270,6 +291,8 @@ export function EstimateForm({
         <input id="kt-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       {v.area && <input type="hidden" name="area" value={v.area} />}
+      {v.build && <input type="hidden" name="build" value={v.build} />}
+      {v.build && <BuildSummary build={v.build} onRemove={() => set('build', '')} />}
 
       <div className="space-y-8">
         <div className="grid gap-6 sm:grid-cols-2">
@@ -304,6 +327,9 @@ export function EstimateForm({
 
         <ChoiceGroup name="alarmSystem" legend="Do you want an in-house security system to lock the house and turn on the alarm?" options={YES_NO}
           value={v.alarmSystem} error={errors.alarmSystem} onChange={(val) => set('alarmSystem', val)} inline />
+
+        <ChoiceGroup name="equipment" legend="Do you already have the equipment?" hint="We install equipment you already own, or we can supply it."
+          options={EQUIPMENT} value={v.equipment} error={errors.equipment} onChange={(val) => set('equipment', val)} columns />
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -317,6 +343,59 @@ export function EstimateForm({
         <Link href="/legal/privacy-policy" className="link">privacy policy</Link>. {hoursNote}
       </p>
     </form>
+  );
+}
+
+/** Fills the form's answers from a configuration made on the "Build your system" page. */
+function prefillFromBuild(cfg: BuildConfig): Partial<Values> {
+  const cams = cfg.qty.outdoorCamera + cfg.qty.indoorCamera + cfg.qty.floodlightCamera;
+  return {
+    build: encodeBuild(cfg),
+    equipment: MODE_TO_EQUIPMENT[cfg.mode],
+    ...(cams > 0 ? { cameras: 'yes', cameraCount: String(cams) } : {}),
+    ...(cfg.qty.alarmKit > 0 ? { alarmSystem: 'yes' } : {}),
+  };
+}
+
+function BuildSummary({ build, onRemove }: { build: string; onRemove: () => void }) {
+  const cfg = decodeBuild(build);
+  if (!cfg) return null;
+  const est = estimateBuild(cfg);
+  const pkg = getPackage(cfg.packageId);
+  return (
+    <section aria-labelledby="kt-build-title" className="mb-10 border-l-4 border-brass bg-paper p-5 sm:p-6">
+      <h2 id="kt-build-title" className="font-sans text-[1.1rem] font-bold tracking-normal">
+        Your system{pkg ? `: ${pkg.name}` : ''}
+      </h2>
+      <ul className="mt-3 space-y-1 text-[0.98rem]">
+        {est.lines.map((l) => (
+          <li key={l.key}>
+            {l.quantity} × {l.label} <span className="text-muted">({l.supplied ? 'we supply' : 'you have it'})</span>
+          </li>
+        ))}
+        {cfg.brand && <li>Preferred brand: {cfg.brand}</li>}
+      </ul>
+      <p className="mt-3 font-bold">
+        {!builderSettings.showPrices
+          ? 'We’ll go over the price with you.'
+          : est.customQuote
+          ? 'Large system: we’ll give you a custom quote.'
+          : est.empty
+            ? 'No items selected.'
+            : `Estimate: ${formatPrice(est.total)} plus HST${est.pending.length ? ', plus items we price once we confirm the model' : ''}`}
+      </p>
+      <p className="mt-1 text-[0.92rem] text-muted">
+        {builderSettings.showPrices ? 'This is an estimate. ' : ''}We confirm the final price in a written quote after we see your home.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+        <Link className="link inline-flex min-h-[44px] items-center" href={`/build-your-system?${build}`}>
+          Change this system
+        </Link>
+        <button type="button" className="link inline-flex min-h-[44px] items-center" onClick={onRemove}>
+          Remove it from this request
+        </button>
+      </div>
+    </section>
   );
 }
 

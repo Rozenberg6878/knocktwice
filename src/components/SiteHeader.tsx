@@ -15,6 +15,7 @@ const PhoneIcon = () => (
 export type NavService = { href: string; label: string; short: string };
 
 const primary = [
+  { href: '/build-your-system', label: 'Packages' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/service-areas', label: 'Service areas' },
   { href: '/resources', label: 'Advice' },
@@ -73,7 +74,7 @@ export function SiteHeader({ services }: { services: NavService[] }) {
           <img src="/brand/lockup-dark.webp" alt="" width={720} height={115} className="h-[1.75rem] w-auto xs:h-[2rem] sm:h-[2.35rem]" />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
           <div ref={servicesRef} className="relative">
             <button
               ref={servicesBtn}
@@ -81,7 +82,7 @@ export function SiteHeader({ services }: { services: NavService[] }) {
               aria-expanded={servicesOpen}
               aria-controls={servicesId}
               onClick={() => setServicesOpen((v) => !v)}
-              className={`flex min-h-[2.75rem] items-center gap-2 px-3 font-bold hover:text-brass-deep ${isActive('/services') ? 'text-brass-deep' : ''}`}
+              className={`flex min-h-[2.75rem] items-center gap-2 px-2 font-bold hover:text-brass-deep ${isActive('/services') ? 'text-brass-deep' : ''}`}
             >
               Services
               <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" className={`transition-transform ${servicesOpen ? 'rotate-180' : ''}`}>
@@ -116,7 +117,7 @@ export function SiteHeader({ services }: { services: NavService[] }) {
               key={p.href}
               href={p.href}
               aria-current={isActive(p.href) ? 'page' : undefined}
-              className={`flex min-h-[2.75rem] items-center whitespace-nowrap px-3 font-bold hover:text-brass-deep ${isActive(p.href) ? 'text-brass-deep' : ''}`}
+              className={`flex min-h-[2.75rem] items-center whitespace-nowrap px-2 font-bold hover:text-brass-deep ${isActive(p.href) ? 'text-brass-deep' : ''}`}
             >
               {p.label}
             </Link>
@@ -126,7 +127,7 @@ export function SiteHeader({ services }: { services: NavService[] }) {
         <div className="flex items-center gap-2 sm:gap-3">
           {business.phone && (
             <>
-              <a href={`tel:${business.phone.e164}`} className="hidden min-h-[2.75rem] items-center gap-2 px-2 font-bold whitespace-nowrap hover:text-brass-deep min-[1360px]:inline-flex">
+              <a href={`tel:${business.phone.e164}`} className="hidden min-h-[2.75rem] items-center gap-2 px-2 font-bold whitespace-nowrap hover:text-brass-deep min-[1500px]:inline-flex">
                 <PhoneIcon />
                 {business.phone.display}
               </a>
@@ -145,7 +146,7 @@ export function SiteHeader({ services }: { services: NavService[] }) {
           <button
             ref={menuBtn}
             type="button"
-            className="flex min-h-[2.75rem] items-center gap-2 border border-ink px-3.5 font-bold lg:hidden"
+            className="flex min-h-[2.75rem] items-center gap-2 border border-ink px-3.5 font-bold xl:hidden"
             aria-expanded={menuOpen}
             aria-controls={mobileId}
             onClick={() => setMenuOpen((v) => !v)}
@@ -158,7 +159,7 @@ export function SiteHeader({ services }: { services: NavService[] }) {
         </div>
       </div>
 
-      <div id={mobileId} hidden={!menuOpen} className="max-h-[calc(100dvh-4.75rem)] overflow-y-auto border-t border-line bg-ivory lg:hidden">
+      <div id={mobileId} hidden={!menuOpen} className="max-h-[calc(100dvh-4.75rem)] overflow-y-auto border-t border-line bg-ivory xl:hidden">
         <nav aria-label="Mobile" className="wrap py-6">
           <p className="eyebrow">Services</p>
           <ul className="mt-3 grid gap-1">

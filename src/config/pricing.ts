@@ -1,9 +1,10 @@
 /**
  * PRICING CONFIGURATION — edit prices here and nowhere else.
  *
- * All amounts are provisional LABOUR prices in Canadian dollars. They exclude
- * equipment and applicable tax (HST): they apply when the customer supplies
- * the equipment. Set `published: false` to hide them again.
+ * Labour prices are provisional, in Canadian dollars, excluding tax (HST).
+ * Labour is the same whether the customer supplies the equipment or we do;
+ * equipment we supply is priced in `equipment` below.
+ * Set `published: false` to hide labour prices again.
  */
 
 export const pricing = {
@@ -48,6 +49,76 @@ export const pricing = {
   },
 } as const;
 
+// ---------------------------------------------------------------------------
+// EQUIPMENT WE SUPPLY — price per item in CAD, before tax.
+//
+// `price: null` means "quoted after we confirm the model": the builder shows
+// that wording instead of a number and leaves it out of the estimate total.
+// Only fill these in with prices you actually charge.
+// ---------------------------------------------------------------------------
+
+export type EquipmentKey =
+  | 'outdoorCamera'
+  | 'indoorCamera'
+  | 'floodlightCamera'
+  | 'doorbell'
+  | 'chime'
+  | 'solarPanel'
+  | 'storage'
+  | 'alarmKit'
+  | 'contactSensor'
+  | 'motionSensor'
+  | 'keypad';
+
+export type EquipmentItem = {
+  /** Singular label used in summaries ("Outdoor camera"). */
+  label: string;
+  /** Our price for the equipment, or null = quoted after we confirm the model. */
+  price: number | null;
+};
+
+export const equipment: Record<EquipmentKey, EquipmentItem> = {
+  outdoorCamera: { label: 'Outdoor camera', price: null },
+  indoorCamera: { label: 'Indoor camera', price: null },
+  floodlightCamera: { label: 'Floodlight / spotlight camera', price: null },
+  doorbell: { label: 'Video doorbell', price: null },
+  chime: { label: 'Doorbell chime', price: null },
+  solarPanel: { label: 'Solar panel for a battery camera', price: null },
+  storage: { label: 'Storage (base station, NVR or SD card)', price: null },
+  alarmKit: { label: 'Wireless alarm starter kit', price: null },
+  contactSensor: { label: 'Extra door/window contact sensor', price: null },
+  motionSensor: { label: 'Extra motion sensor', price: null },
+  keypad: { label: 'Extra keypad', price: null },
+};
+
+/**
+ * Labour for accessories that have no price in the labour list above.
+ * null = confirmed in your written quote (left out of the online total).
+ */
+export const accessoryLabour: Record<'chime' | 'solarPanel' | 'storage', number | null> = {
+  chime: null,
+  solarPanel: null,
+  storage: null,
+};
+
+/** Settings for the "Build your system" configurator and the packages. */
+export const builderSettings: {
+  /**
+   * Show prices in the packages and the builder? While false, customers pick a
+   * package or build a system and send it to us with their contact details,
+   * and we discuss the price with them. Labour prices elsewhere are unaffected.
+   */
+  showPrices: boolean;
+  /** Above this many cameras the builder shows "custom quote" instead of a price. null = no online limit. */
+  maxCameras: number | null;
+  /** Package discount, or null for none. `appliesTo: 'supply'` = only when we supply all of the package's equipment. */
+  packageDiscount: { amountOff: number; appliesTo: 'supply' | 'any' } | null;
+} = {
+  showPrices: false,
+  maxCameras: null,
+  packageDiscount: null,
+};
+
 export const includedInStandardInstall = [
   'Standard mounting screws, anchors and fasteners',
   'Setup in the manufacturer’s app or on the alarm panel',
@@ -58,8 +129,8 @@ export const includedInStandardInstall = [
 
 export const pricingAssumptions = [
   {
-    title: 'Equipment is extra',
-    body: 'Prices cover labour only. Cameras, doorbells, panels, sensors, batteries and accessories are not included, whether you supply them or we quote them separately.',
+    title: 'Equipment is priced separately',
+    body: 'The prices above are for labour. If you already have the equipment, labour is all you pay us. If you’d like us to supply it, the equipment is added to your quote as its own line, so you can see exactly what you’re paying for.',
   },
   {
     title: 'Compatible equipment',

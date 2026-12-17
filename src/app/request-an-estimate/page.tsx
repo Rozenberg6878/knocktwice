@@ -77,7 +77,7 @@ export default function RequestEstimatePage() {
               <h2 className="mt-10 text-[1.3rem]">Good to know</h2>
               <CheckList
                 className="mt-4 text-[0.98rem]"
-                items={['We install equipment you already own', 'Labour is priced separately from equipment', 'We never ask for alarm codes or passwords']}
+                items={['We install equipment you already own', 'Don’t have any yet? We can supply it', 'We never ask for alarm codes or passwords']}
               />
               <p className="mt-8 text-[0.95rem] text-muted">
                 Prefer email?{' '}

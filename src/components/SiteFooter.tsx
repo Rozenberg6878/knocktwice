@@ -59,6 +59,16 @@ export function SiteFooter() {
               </li>
             ))}
             <li>
+              <Link className="link" href="/driveway-camera-installation">
+                Driveway cameras
+              </Link>
+            </li>
+            <li>
+              <Link className="link" href="/build-your-system">
+                Packages &amp; build your system
+              </Link>
+            </li>
+            <li>
               <Link className="link" href="/pricing">
                 Pricing &amp; estimates
               </Link>

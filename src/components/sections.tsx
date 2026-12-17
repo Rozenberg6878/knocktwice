@@ -160,7 +160,7 @@ export function PriceTable({ keys, compact = false }: { keys: ('cameras' | 'door
         </div>
       ))}
       <p className="text-[0.95rem] text-muted md:col-span-2">
-        Labour only. Prices exclude equipment and applicable tax. Standard mounting supplies, setup, testing and a walkthrough are included. See{' '}
+        Labour prices, the same whether you supply the equipment or we do. Equipment we supply is added as its own line in your quote. Prices exclude applicable tax. Standard mounting supplies, setup, testing and a walkthrough are included. See{' '}
         <Link href="/pricing#assumptions" className="link">
           assumptions and exclusions
         </Link>

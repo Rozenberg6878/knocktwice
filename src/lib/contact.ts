@@ -1,3 +1,5 @@
+import { decodeBuild, summarizeBuild } from './builder';
+
 /** True for a phone number with at least 10 digits, e.g. "416 555 0123" or "+1 (416) 555-0123". */
 export const isPhone = (v: string) => {
   const s = v.trim();
@@ -13,8 +15,14 @@ export type QuoteAnswers = {
   cameras: string; // 'yes' | 'no'
   cameraCount?: string;
   alarmSystem: string; // 'yes' | 'no'
+  /** Does the customer already have the equipment? 'yes' | 'no' | 'some' */
+  equipment: string;
   area?: string;
+  /** Configuration from the "Build your system" page (encoded counts only), or ''. */
+  build?: string;
 };
+
+const EQUIPMENT_LABELS: Record<string, string> = { yes: 'Yes, already has it', no: 'No, please supply it', some: 'Some of it' };
 
 const yn = (v: string) => (v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '—');
 
@@ -26,6 +34,13 @@ export function quoteSummary(d: QuoteAnswers, areaLabel?: string): string {
     `Door/window sensors: ${yn(d.sensors)}${d.sensors === 'yes' ? ` (${d.doors || 0} doors, ${d.windows || 0} windows)` : ''}`,
     `Cameras: ${yn(d.cameras)}${d.cameras === 'yes' ? ` (${d.cameraCount} cameras)` : ''}`,
     `In-house alarm system (arm/lock the house): ${yn(d.alarmSystem)}`,
+    `Already has the equipment: ${EQUIPMENT_LABELS[d.equipment] ?? '—'}`,
     ...(areaLabel ? [`Area: ${areaLabel}`] : []),
+    ...buildLines(d.build),
   ].join('\n');
+}
+
+function buildLines(build: string | undefined): string[] {
+  const cfg = build ? decodeBuild(build) : null;
+  return cfg ? ['', summarizeBuild(cfg)] : [];
 }

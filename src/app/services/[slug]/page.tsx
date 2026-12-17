@@ -9,6 +9,10 @@ import { articles } from '@/content/articles';
 import { Breadcrumbs, ButtonLink, CheckList, DashList, Eyebrow, FaqList, JsonLd, SectionHeader, Arrow } from '@/components/ui';
 import { ServiceIllustration } from '@/components/illustrations';
 import { CtaBand, PriceTable } from '@/components/sections';
+import { BringOrSupply } from '@/components/BringOrSupply';
+
+/** Services that show the "bring your own, or we supply" section and the packages. */
+const PACKAGE_SERVICES = ['security-camera-installation', 'video-doorbell-installation', 'customer-owned-equipment-installation'];
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -90,7 +94,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      <section className="py-20" aria-labelledby="good-to-know">
+      {PACKAGE_SERVICES.includes(s.slug) && <BringOrSupply id="svc-packages" />}
+
+      <section className={`py-20 ${PACKAGE_SERVICES.includes(s.slug) ? 'border-t border-line' : ''}`} aria-labelledby="good-to-know">
         <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.4fr]">
           <SectionHeader id="good-to-know" eyebrow="Good to know" title="Honest details before you decide" />
           <dl className="grid gap-x-10 sm:grid-cols-2">
@@ -130,6 +136,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               Related services
             </h2>
             <ul className="mt-5 space-y-3">
+              {s.slug === 'security-camera-installation' && (
+                <li>
+                  <Link href="/driveway-camera-installation" className="group inline-flex items-center gap-2 font-bold hover:text-brass-deep">
+                    Driveway cameras for car theft concerns <Arrow className="transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              )}
               {related.map((r) => (
                 <li key={r!.slug}>
                   <Link href={serviceHref(r!.slug)} className="group inline-flex items-center gap-2 font-bold hover:text-brass-deep">
@@ -137,6 +150,11 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/build-your-system" className="group inline-flex items-center gap-2 font-bold hover:text-brass-deep">
+                  Packages and build your system <Arrow className="transition-transform group-hover:translate-x-1" />
+                </Link>
+              </li>
             </ul>
           </div>
           {guides.length > 0 && (

@@ -12,6 +12,8 @@ export function indexablePaths(): Entry[] {
     { path: '/', changeFrequency: 'monthly', priority: 1 },
     { path: '/services', changeFrequency: 'monthly', priority: 0.9 },
     ...enabledServices().map((s) => ({ path: serviceHref(s.slug), changeFrequency: 'monthly' as const, priority: 0.9 })),
+    { path: '/driveway-camera-installation', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/build-your-system', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/pricing', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/service-areas', changeFrequency: 'monthly', priority: 0.8 },
     ...activeLocations()

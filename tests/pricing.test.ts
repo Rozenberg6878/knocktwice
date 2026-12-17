@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateLabour, calculateTroubleshooting, pricing } from '@/config/pricing';
+import { accessoryLabour, builderSettings, calculateLabour, calculateTroubleshooting, equipment, pricing } from '@/config/pricing';
+import { brands, suppliedBrands } from '@/config/brands';
 
 describe('pricing configuration', () => {
   it('matches the published labour prices', () => {
@@ -42,4 +43,24 @@ describe('calculateTroubleshooting', () => {
   it('includes the first hour', () => expect(calculateTroubleshooting(1)).toBe(128));
   it('never charges less than the first hour', () => expect(calculateTroubleshooting(0)).toBe(128));
   it('adds approved hours', () => expect(calculateTroubleshooting(3)).toBe(128 + 2 * 72));
+});
+
+describe('equipment and package configuration', () => {
+  it('prices every equipment item as a positive amount or null (quoted after we confirm the model)', () => {
+    for (const [k, item] of Object.entries(equipment)) {
+      expect(item.label, k).toBeTruthy();
+      if (item.price !== null) expect(item.price, k).toBeGreaterThan(0);
+    }
+  });
+  it('has non-negative accessory labour', () => {
+    for (const v of Object.values(accessoryLabour)) if (v !== null) expect(v).toBeGreaterThanOrEqual(0);
+  });
+  it('has a sensible camera limit and discount', () => {
+    if (builderSettings.maxCameras !== null) expect(builderSettings.maxCameras).toBeGreaterThan(4);
+    if (builderSettings.packageDiscount) expect(builderSettings.packageDiscount.amountOff).toBeGreaterThan(0);
+  });
+  it('only supplies brands that are in the installed-brands list', () => {
+    const names = brands.map((b) => b.name);
+    for (const b of suppliedBrands) expect(names).toContain(b);
+  });
 });

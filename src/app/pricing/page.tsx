@@ -3,11 +3,13 @@ import { calculateLabour, formatPrice, pricing } from '@/config/pricing';
 import { Breadcrumbs, ButtonLink, DashList, SectionHeader } from '@/components/ui';
 import { AssumptionsGrid, CtaBand, IncludedList, PriceTable } from '@/components/sections';
 import { HolidayOffer } from '@/components/HolidayOffer';
+import { PackageCards } from '@/components/Packages';
+import { SystemBuilder } from '@/components/SystemBuilder';
 
 export const metadata = pageMetadata({
   title: 'Pricing & Estimates',
   description:
-    'How Knock Twice prices security camera, wireless alarm and video doorbell installation: labour separate from equipment, what’s included, assumptions and exclusions, and how written quotes work.',
+    'How Knock Twice prices camera, alarm and doorbell installation in Toronto and the GTA: bring your own equipment or have us supply it, packages, what’s included, and how written quotes work.',
   path: '/pricing',
 });
 
@@ -25,9 +27,14 @@ export default function PricingPage() {
           <Breadcrumbs items={[{ name: 'Pricing & estimates', path: '/pricing' }]} />
           <div className="mt-10 grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
             <SectionHeader as="h1" eyebrow="Pricing & estimates" title="Transparent labour pricing, and a written quote before any work." />
-            <p className="text-[1.12rem] text-muted">
-              We price installation labour separately from equipment, so you can compare clearly — whether you supply the equipment or not.
-            </p>
+            <div className="text-[1.12rem] text-muted">
+              <p>
+                <strong className="text-ink">Already have the equipment?</strong> You pay only for installation, at the labour prices below.
+              </p>
+              <p className="mt-3">
+                <strong className="text-ink">Want us to supply it?</strong> Installation costs the same, and the equipment is added to your quote as its own line, so you can compare clearly.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -39,7 +46,7 @@ export default function PricingPage() {
           <div>
             <SectionHeader id="labour-prices" eyebrow="Labour" title={pricing.published ? 'Labour prices' : 'Labour pricing'} />
             <p className="mt-5 text-muted">
-              For installing equipment you supply, or equipment we quote separately. Prices exclude equipment and applicable tax. Standard mounting supplies, setup, testing and a walkthrough are included.
+              The same whether you supply the equipment or we do. Prices exclude applicable tax. Standard mounting supplies, setup, testing and a walkthrough are included.
             </p>
           </div>
           <PriceTable keys={['cameras', 'doorbell', 'alarm', 'troubleshooting']} />
@@ -49,7 +56,7 @@ export default function PricingPage() {
       {pricing.published && (
         <section className="border-y border-line bg-paper py-20" aria-labelledby="examples">
           <div className="wrap">
-            <SectionHeader id="examples" eyebrow="Worked examples" title="How the numbers add up" intro="Labour only, for a single visit, assuming ordinary access and surfaces." />
+            <SectionHeader id="examples" eyebrow="Worked examples" title="How the numbers add up" intro="Installation labour for a single visit, assuming ordinary access and surfaces. If we supply the equipment, it’s added on top." />
             <div className="mt-10 grid gap-8 md:grid-cols-3">
               {examples.map((ex) => {
                 const r = calculateLabour(ex.sel);
@@ -74,7 +81,7 @@ export default function PricingPage() {
                         </tr>
                       </tbody>
                     </table>
-                    <p className="mt-2 text-[0.9rem] text-muted">Plus equipment and tax.</p>
+                    <p className="mt-2 text-[0.9rem] text-muted">Plus tax, and equipment if we supply it.</p>
                   </div>
                 );
               })}
@@ -83,7 +90,27 @@ export default function PricingPage() {
         </section>
       )}
 
-      <section className="py-20" aria-labelledby="included-std">
+      <section id="build" className="scroll-mt-24 border-t border-line py-20" aria-labelledby="pricing-builder">
+        <div className="wrap">
+          <SectionHeader
+            id="pricing-builder"
+            eyebrow="Packages"
+            title="Build your system"
+            intro="Start from a package or from nothing, change anything, and tell us which items you already have. Send it to us and we’ll come back with a written price."
+          />
+          <div className="mt-10">
+            <PackageCards />
+          </div>
+          <noscript>
+            <style>{'.kt-builder{display:none}'}</style>
+          </noscript>
+          <div className="mt-14">
+            <SystemBuilder readUrl={false} />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line py-20" aria-labelledby="included-std">
         <div className="wrap grid gap-12 lg:grid-cols-2">
           <div>
             <SectionHeader id="included-std" eyebrow="Included" title="What a standard installation includes" />
@@ -128,7 +155,7 @@ export default function PricingPage() {
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             <div>
               <h3 className="font-sans text-[1.1rem] font-bold tracking-normal">Never included in labour prices</h3>
-              <DashList className="mt-3 text-muted" items={['Equipment, batteries and accessories', 'Wiring and electrical work', 'Repairs to walls, trim, siding or frames', 'Special anchors or materials for unusual surfaces', 'Travel charges (stated in your quote)', 'Cloud or app subscriptions and monitoring']} />
+              <DashList className="mt-3 text-muted" items={['Equipment, batteries and accessories (listed separately if we supply them)', 'Wiring and electrical work', 'Repairs to walls, trim, siding or frames', 'Special anchors or materials for unusual surfaces', 'Travel charges (stated in your quote)', 'Cloud or app subscriptions and monitoring']} />
             </div>
             <div className="self-end">
               <ButtonLink href="/request-an-estimate">Request an estimate</ButtonLink>

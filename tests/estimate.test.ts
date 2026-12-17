@@ -10,16 +10,17 @@ const valid = {
   cameras: 'yes',
   cameraCount: '3',
   alarmSystem: 'no',
+  equipment: 'some',
 };
 
 describe('estimateSchema', () => {
   it('accepts a complete request', () => expect(estimateSchema.safeParse(valid).success).toBe(true));
   it('skips the follow-up counts when the answer is no', () => {
-    const r = estimateSchema.parse({ name: 'Sam', phone: '4165550123', sensors: 'no', cameras: 'no', alarmSystem: 'yes', doors: '4' });
+    const r = estimateSchema.parse({ name: 'Sam', phone: '4165550123', sensors: 'no', cameras: 'no', alarmSystem: 'yes', equipment: 'yes', doors: '4' });
     expect(r.doors).toBe('');
   });
-  it('requires name, phone and all three yes/no answers', () => {
-    for (const k of ['name', 'phone', 'sensors', 'cameras', 'alarmSystem']) {
+  it('requires name, phone, all three yes/no answers and the equipment question', () => {
+    for (const k of ['name', 'phone', 'sensors', 'cameras', 'alarmSystem', 'equipment']) {
       const r = estimateSchema.safeParse({ ...valid, [k]: '' });
       expect(r.success).toBe(false);
       expect(r.error?.issues[0].path).toEqual([k]);
@@ -56,5 +57,20 @@ describe('estimateSchema', () => {
     expect(text).toContain('Cameras: Yes (3 cameras)');
     expect(text).toContain('In-house alarm system (arm/lock the house): No');
     expect(text).toContain('Area: Barrie');
+    expect(text).toContain('Already has the equipment: Some of it');
   });
+  it('accepts only yes / no / some for the equipment question', () => {
+    for (const ok of ['yes', 'no', 'some']) expect(estimateSchema.safeParse({ ...valid, equipment: ok }).success).toBe(true);
+    expect(estimateSchema.safeParse({ ...valid, equipment: 'maybe' }).success).toBe(false);
+  });
+  it('accepts a configuration from the builder and summarises it', () => {
+    const build = 'pkg=driveway&mode=supply&items=oc2-db1';
+    const d = estimateSchema.parse({ ...valid, build });
+    const text = summarize(d);
+    expect(text).toContain('Starting point: Driveway Protection');
+    expect(text).toContain('- 2 × Outdoor camera (we supply)');
+    expect(text).toContain('Customer wants to discuss this system');
+  });
+  it('rejects a malformed builder configuration', () =>
+    expect(estimateSchema.safeParse({ ...valid, build: 'mode=own&items=<b>' }).error?.issues[0].path).toEqual(['build']));
 });

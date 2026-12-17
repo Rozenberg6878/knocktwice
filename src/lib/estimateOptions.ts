@@ -28,11 +28,11 @@ export const options = {
     { value: '9+', label: '9 or more' },
     { value: 'not-sure', label: 'Not sure — please recommend' },
   ],
+  /** "Do you already have the equipment?" — validated by estimateSchema. */
   ownsEquipment: [
-    { value: 'yes', label: 'Yes, I have the equipment' },
+    { value: 'yes', label: 'Yes' },
+    { value: 'no', label: 'No, supply it' },
     { value: 'some', label: 'Some of it' },
-    { value: 'no', label: 'No, not yet' },
-    { value: 'not-sure', label: 'Not sure what I need' },
   ],
   propertyType: [
     { value: 'detached', label: 'Detached house' },

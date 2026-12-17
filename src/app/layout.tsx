@@ -37,7 +37,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#faf6ef', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const services = enabledServices().map((s) => ({ href: serviceHref(s.slug), label: s.navLabel, short: s.short }));
+  const services = [
+    ...enabledServices().map((s) => ({ href: serviceHref(s.slug), label: s.navLabel, short: s.short })),
+    { href: '/driveway-camera-installation', label: 'Driveway cameras', short: 'Cameras on the driveway, set up with car theft in mind.' },
+  ];
   return (
     <html lang="en-CA" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <body>

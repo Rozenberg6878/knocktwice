@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { areaOptions } from './estimateOptions';
+import { areaOptions, options } from './estimateOptions';
+import { decodeBuild } from './builder';
 import { isPhone, quoteSummary, type QuoteAnswers } from './contact';
 
 export { isPhone } from './contact';
@@ -30,6 +31,13 @@ export const estimateSchema = z
     cameras: yesNo('Please answer yes or no.'),
     cameraCount: count,
     alarmSystem: yesNo('Please answer yes or no.'),
+    equipment: z.enum(vals(options.ownsEquipment), { message: 'Please tell us if you already have the equipment.' }),
+    build: z
+      .string()
+      .max(400)
+      .optional()
+      .default('')
+      .refine((v) => v === '' || decodeBuild(v) !== null, 'The system configuration could not be read. Please rebuild it.'),
     area: z.enum(['', ...vals(areaOptions())] as [string, ...string[]]).optional().default(''),
   })
   .superRefine((d, ctx) => {
@@ -66,6 +74,8 @@ export function formDataToInput(fd: FormData): Record<string, unknown> {
     cameras: get('cameras') ?? '',
     cameraCount: get('cameraCount') ?? '',
     alarmSystem: get('alarmSystem') ?? '',
+    equipment: get('equipment') ?? '',
+    build: get('build') ?? '',
     area: get('area') ?? '',
   };
 }

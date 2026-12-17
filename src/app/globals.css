@@ -187,6 +187,18 @@
   .choice:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--color-brass-light); }
   .choice input { margin-top: 0.3rem; width: 1.15rem; height: 1.15rem; accent-color: var(--color-ink); flex: none; }
 
+  /* Build-your-system steppers: 44px targets ----------------------------- */
+  .stepper-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; flex: none;
+    border: 1.5px solid var(--color-ink); border-radius: 0;
+    font-size: 1.35rem; line-height: 1; color: var(--color-ink); background: transparent; cursor: pointer;
+  }
+  .stepper-btn:hover:not(:disabled) { background: var(--color-ink); color: var(--color-ivory); }
+  .stepper-btn:disabled { border-color: var(--color-line); color: var(--color-line); cursor: not-allowed; }
+  button.choice { cursor: pointer; text-align: center; }
+  button.choice:focus-visible { box-shadow: 0 0 0 3px var(--color-brass-light); }
+
   /* Tables ----------------------------------------------------------- */
   .data-table { width: 100%; border-collapse: collapse; }
   .data-table th, .data-table td { text-align: left; padding: 0.85rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: top; }

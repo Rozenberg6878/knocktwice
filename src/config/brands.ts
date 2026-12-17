@@ -29,3 +29,16 @@ export const brands: { name: string; types: string }[] = [
   { name: 'VIVOTEK', types: 'Cameras' },
   { name: 'Bosch', types: 'Cameras · alarms' },
 ];
+
+/**
+ * Brands we SUPPLY (stock and sell). Each name must also appear in `brands`
+ * above. Only list brands you actually sell: the site offers to supply them,
+ * and each one gets its own installation page.
+ */
+export const suppliedBrands: string[] = [];
+
+export const brandSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
