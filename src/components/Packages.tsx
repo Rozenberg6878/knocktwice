@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { builderSettings, equipment, formatPrice } from '@/config/pricing';
 import { encodeBuild, newConfig, packageFromPrices, packages, type Package, type PackageId } from '@/lib/builder';
 import { Arrow } from './ui';
+import { PackageScene } from './PackageScenes';
 
 const contents = (items: Package['items']) =>
   Object.entries(items)
@@ -23,6 +24,9 @@ export function PackageCards({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
         const optional = p.optional ? contents(p.optional) : [];
         return (
           <li key={p.id} className="relative flex flex-col bg-ivory p-7">
+            <div className="-mx-7 -mt-7 mb-7 border-b border-line bg-paper px-5 pt-6 pb-0 text-ink">
+              <PackageScene id={p.id} className="mx-auto block h-auto w-full max-w-[22rem]" />
+            </div>
             <H className="font-serif text-[1.7rem] leading-tight">{p.name}</H>
             <p className="mt-3 text-muted">{p.tagline}</p>
             {items.length > 0 && (

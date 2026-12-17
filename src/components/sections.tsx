@@ -4,6 +4,7 @@ import { formatPrice, includedInStandardInstall, pricing, pricingAssumptions } f
 import { optionalServices } from '@/config/services';
 import { holidayOffer, holidayPrice, offerActive } from '@/config/promotions';
 import { ButtonLink, CheckList, Eyebrow, KnockMark } from './ui';
+import { stepIllustrations } from './SpotIllustrations';
 
 export const processSteps = [
   { title: 'Tell us what you need', body: 'Use the estimate form or email us. Describe your home, what you want to protect and any equipment you already own. No account, no obligation.' },
@@ -15,18 +16,24 @@ export const processSteps = [
 export function ProcessSteps({ dark = false }: { dark?: boolean }) {
   return (
     <ol className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4 [.on-dark_&]:border-line-dark [.on-dark_&]:bg-line-dark">
-      {processSteps.map((s, i) => (
+      {processSteps.map((s, i) => {
+        const Spot = stepIllustrations[i];
+        return (
         <li key={s.title} className={`flex flex-col p-7 ${dark ? 'bg-ink' : 'bg-ivory'}`}>
-          <span className="font-serif text-[3rem] leading-none text-brass-deep [.on-dark_&]:text-brass-light" aria-hidden="true">
-            0{i + 1}
-          </span>
+          <div className="flex items-end justify-between gap-4">
+            <span className="font-serif text-[3rem] leading-none text-brass-deep [.on-dark_&]:text-brass-light" aria-hidden="true">
+              0{i + 1}
+            </span>
+            {Spot && <Spot className="h-14 w-auto flex-none text-ink [.on-dark_&]:text-ivory" />}
+          </div>
           <h3 className="mt-6 font-sans text-[1.15rem] font-bold tracking-normal">
             <span className="sr-only">Step {i + 1}: </span>
             {s.title}
           </h3>
           <p className="mt-3 text-[0.98rem] text-muted [.on-dark_&]:text-muted-dark">{s.body}</p>
         </li>
-      ))}
+        );
+      })}
     </ol>
   );
 }

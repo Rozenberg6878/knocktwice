@@ -1,5 +1,6 @@
 import { ButtonLink, Eyebrow, SectionHeader } from './ui';
 import { PackageCards } from './Packages';
+import { BoxIllustration, KitIllustration } from './SpotIllustrations';
 
 /** "Bring your own, or we supply" explainer plus the package cards. Used on the homepage and camera pages. */
 export function BringOrSupply({ id = 'bring-or-supply', className = 'py-20 lg:py-24' }: { id?: string; className?: string }) {
@@ -9,6 +10,7 @@ export function BringOrSupply({ id = 'bring-or-supply', className = 'py-20 lg:py
         <SectionHeader id={id} eyebrow="Bring your own, or we supply" title="Your equipment, or ours. Installed either way." />
         <div className="mt-10 grid gap-px border border-line bg-line md:grid-cols-2">
           <div className="bg-ivory p-7 sm:p-8">
+            <BoxIllustration className="mb-6 h-24 w-auto text-ink" />
             <Eyebrow>Already bought it?</Eyebrow>
             <p className="mt-3 font-serif text-[1.6rem] leading-tight">We install the equipment you have.</p>
             <p className="mt-3 text-muted">
@@ -16,6 +18,7 @@ export function BringOrSupply({ id = 'bring-or-supply', className = 'py-20 lg:py
             </p>
           </div>
           <div className="bg-ivory p-7 sm:p-8">
+            <KitIllustration className="mb-6 h-24 w-auto text-ink" />
             <Eyebrow>Don’t have any yet?</Eyebrow>
             <p className="mt-3 font-serif text-[1.6rem] leading-tight">We supply the right equipment and install it.</p>
             <p className="mt-3 text-muted">
