@@ -8,6 +8,8 @@ import { serviceContent } from '@/content/services';
 import { articles } from '@/content/articles';
 import { Breadcrumbs, ButtonLink, CheckList, DashList, Eyebrow, FaqList, JsonLd, SectionHeader, Arrow } from '@/components/ui';
 import { ServiceIllustration } from '@/components/illustrations';
+import { HomeModel3D } from '@/components/HomeModel3D';
+import type { Framing, ModelQty } from '@/components/three/homeModel';
 import { CtaBand, PriceTable } from '@/components/sections';
 import { BringOrSupply } from '@/components/BringOrSupply';
 
@@ -26,6 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = serviceContent[s.slug];
   return pageMetadata({ title: c.metaTitle, description: c.metaDescription, path: serviceHref(s.slug) });
 }
+
+/** Services that show the 3D home in their header, and what's on it. */
+const model3d: Partial<Record<string, { qty: ModelQty; framing: Framing; label: string }>> = {
+  camera: { qty: { outdoorCamera: 4, floodlightCamera: 1 }, framing: 'house', label: '3D model of a house with outdoor cameras at its corners and the area each one covers' },
+  doorbell: { qty: { doorbell: 1 }, framing: 'door', label: '3D model of a front door with a video doorbell beside it' },
+  alarm: { qty: { alarmKit: 1, contactSensor: 4 }, framing: 'house', label: '3D model of a house with alarm sensors on its windows and a ring of light around the property' },
+};
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -55,9 +64,21 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 </ButtonLink>
               </div>
             </div>
-            <div className="on-dark flex aspect-[5/4] items-center justify-center bg-ink p-10 text-ivory">
-              <ServiceIllustration name={c.illustration} className="h-auto w-full max-w-[20rem]" />
-            </div>
+            {model3d[c.illustration] ? (
+              <div className="on-dark aspect-[5/4] bg-ink text-ivory">
+                <HomeModel3D
+                  qty={model3d[c.illustration]!.qty}
+                  framing={model3d[c.illustration]!.framing}
+                  className="h-full w-full"
+                  label={model3d[c.illustration]!.label}
+                  fallback={<ServiceIllustration name={c.illustration} className="h-auto w-full max-w-[20rem]" />}
+                />
+              </div>
+            ) : (
+              <div className="on-dark flex aspect-[5/4] items-center justify-center bg-ink p-10 text-ivory">
+                <ServiceIllustration name={c.illustration} className="h-auto w-full max-w-[20rem]" />
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HomeModel3D } from '@/components/HomeModel3D';
 import { pageMetadata } from '@/lib/seo';
 import { serviceSchema } from '@/lib/schema';
 import { serviceHref } from '@/config/services';
@@ -107,6 +108,14 @@ export default function DrivewayCamerasPage() {
       <section className="py-20" aria-labelledby="placement">
         <div className="wrap">
           <SectionHeader id="placement" eyebrow="Placement" title="Where the cameras go matters more than which camera you buy." />
+          <div className="on-dark mt-10 bg-ink text-ivory">
+            <HomeModel3D
+              qty={{ outdoorCamera: 2, doorbell: 1, floodlightCamera: 1 }}
+              framing="driveway"
+              className="aspect-[4/3] w-full sm:aspect-[21/9]"
+              label="3D model of a driveway with two cameras covering the car from the house and the garage"
+            />
+          </div>
           <dl className="mt-12 grid gap-x-10 md:grid-cols-2">
             {placement.map((p) => (
               <div key={p.title} className="border-t-2 border-ink py-7">

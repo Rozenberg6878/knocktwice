@@ -27,6 +27,8 @@ import {
 } from '@/lib/builder';
 import { equipment } from '@/config/pricing';
 import { Arrow } from './ui';
+import { HomeModel3D } from './HomeModel3D';
+import { SHOWN } from './three/homeModel';
 
 const GROUPS = ['Cameras', 'Doorbell', 'Accessories', 'Alarm'] as const;
 
@@ -174,8 +176,11 @@ export function SystemBuilder({ readUrl = true }: { readUrl?: boolean }) {
         )}
       </div>
 
-      {/* Summary ------------------------------------------------------------ */}
-      <aside aria-labelledby={`${uid}-summary`} className="border-t-4 border-ink bg-paper p-6 lg:sticky lg:top-28">
+      {/* 3D preview + summary. On phones the preview moves to the top and stays in view while you scroll the list. */}
+      <div className="contents lg:block lg:self-stretch">
+      <div className="contents lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+      <BuildPreview cfg={cfg} />
+      <aside aria-labelledby={`${uid}-summary`} className="border-t-4 border-ink bg-paper p-6">
         <p className="text-[0.8rem] font-bold uppercase tracking-[0.16em] text-brass-deep">{showPrices ? 'Estimate' : 'Summary'}</p>
         <h3 id={`${uid}-summary`} className="mt-1 text-[1.6rem]">
           Your system
@@ -299,6 +304,38 @@ export function SystemBuilder({ readUrl = true }: { readUrl?: boolean }) {
         </Link>
         <p className="mt-2 text-[0.85rem] text-muted">Next, add your name and phone number. No commitment.</p>
       </aside>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+/** Live 3D preview of the system being built. */
+function BuildPreview({ cfg }: { cfg: BuildConfig }) {
+  const q = cfg.qty;
+  const over = (
+    [
+      ['outdoorCamera', SHOWN.outdoorCamera, 'outdoor cameras'],
+      ['indoorCamera', SHOWN.indoorCamera, 'indoor cameras'],
+      ['floodlightCamera', SHOWN.floodlightCamera, 'floodlight cameras'],
+      ['doorbell', SHOWN.doorbell, 'doorbells'],
+    ] as const
+  )
+    .filter(([k, max]) => q[k] > max)
+    .map(([k, max, noun]) => `${max} of ${q[k]} ${noun}`);
+  const total = ITEM_KEYS.reduce((n, k) => n + q[k], 0);
+  return (
+    <div className="on-dark sticky top-[4.75rem] z-30 -mx-5 order-first bg-ink text-ivory sm:mx-0 lg:static lg:mb-4">
+      <HomeModel3D
+        qty={q}
+        interactive
+        className="h-[13.5rem] w-full sm:h-[17rem] lg:h-auto lg:aspect-[16/11]"
+        label="3D preview of a house showing the cameras, doorbells and alarm you have chosen"
+      />
+      <p className="flex flex-wrap justify-between gap-x-4 border-t border-line-dark px-4 py-2 text-[0.85rem] text-muted-dark">
+        <span>{total === 0 ? 'Add equipment to see it on the house.' : over.length ? `Showing ${over.join(', ')}.` : 'Preview of your system'}</span>
+        <span className="hidden lg:inline">Drag to turn it</span>
+      </p>
     </div>
   );
 }

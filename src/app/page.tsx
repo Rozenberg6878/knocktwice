@@ -16,7 +16,7 @@ import { LiveMap } from '@/components/LiveMap';
 import { CtaBand, Distinctions, FounderCard, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
 import { websiteSchema } from '@/lib/schema';
 import { BringOrSupply } from '@/components/BringOrSupply';
-import { CoverageScene } from '@/components/CoverageScene';
+import { HomeModel3D } from '@/components/HomeModel3D';
 
 export const metadata = pageMetadata({
   title: 'Knock Twice Security Systems | Camera, Alarm & Doorbell Installation in Toronto & the GTA',
@@ -148,7 +148,8 @@ export default function Home() {
               Build your system
             </ButtonLink>
           </div>
-          <CoverageScene
+          <HomeModel3D
+            qty={{ outdoorCamera: 4, doorbell: 1, indoorCamera: 1 }}
             className="aspect-[4/3] w-full"
             label="3D model of a two-storey home turning slowly, with outdoor cameras at its corners and the area each one covers shown in brass"
           />
