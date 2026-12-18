@@ -10,6 +10,7 @@ import { absoluteUrl } from './seo';
 export const BUSINESS_ID = `${business.url}/#organization`;
 
 export function organizationSchema() {
+  const sameAs = [...business.social.map((s) => s.url), ...(business.googleBusinessProfileUrl ? [business.googleBusinessProfileUrl] : [])];
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -19,7 +20,26 @@ export function organizationSchema() {
     logo: absoluteUrl('/brand/logo-dark.png'),
     email: business.email,
     ...(business.phone ? { telephone: business.phone.e164 } : {}),
-    ...(business.social.length ? { sameAs: business.social.map((s) => s.url) } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(business.googleBusinessProfileUrl ? { hasMap: business.googleBusinessProfileUrl } : {}),
+    ...(business.phone
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            telephone: business.phone.e164,
+            email: business.email,
+            areaServed: 'CA-ON',
+            availableLanguage: 'English',
+            hoursAvailable: business.hoursSchema.map((h) => ({
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: h.days,
+              opens: h.opens,
+              closes: h.closes,
+            })),
+          },
+        }
+      : {}),
     areaServed: activeLocations().map((l) => ({ '@type': 'City', name: `${l.name}, Ontario` })),
   };
 }

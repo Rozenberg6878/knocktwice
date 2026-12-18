@@ -69,6 +69,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link className="link" href="/installation">
+                Brands we install
+              </Link>
+            </li>
+            <li>
               <Link className="link" href="/pricing">
                 Pricing &amp; estimates
               </Link>

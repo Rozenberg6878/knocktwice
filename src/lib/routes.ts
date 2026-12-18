@@ -3,6 +3,7 @@ import { activeLocations, isIndexable, locationHref } from '@/config/locations';
 import { articles } from '@/content/articles';
 import { legalPages } from '@/content/legal';
 import { business } from '@/config/business';
+import { brandPageHref, brandPages } from '@/content/brandPages';
 
 type Entry = { path: string; lastModified?: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number };
 
@@ -14,6 +15,8 @@ export function indexablePaths(): Entry[] {
     ...enabledServices().map((s) => ({ path: serviceHref(s.slug), changeFrequency: 'monthly' as const, priority: 0.9 })),
     { path: '/driveway-camera-installation', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/build-your-system', changeFrequency: 'monthly', priority: 0.8 },
+    { path: '/installation', changeFrequency: 'monthly', priority: 0.7 },
+    ...brandPages.map((b) => ({ path: brandPageHref(b.slug), changeFrequency: 'monthly' as const, priority: 0.8 })),
     { path: '/pricing', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/service-areas', changeFrequency: 'monthly', priority: 0.8 },
     ...activeLocations()

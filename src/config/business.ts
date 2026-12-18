@@ -30,7 +30,19 @@ export const business = {
    * without listing times. Example:
    * [{ days: 'Monday – Friday', opens: '08:00', closes: '18:00' }, { days: 'Saturday', opens: '09:00', closes: '15:00' }]
    */
-  hours: null as null | DayHours[],
+  hours: [
+    { days: 'Monday – Thursday', opens: null, closes: null, note: 'Open 24 hours' },
+    { days: 'Friday – Sunday', opens: '8:00 AM', closes: '9:00 PM' },
+  ] as null | DayHours[],
+
+  /** Opening hours for structured data (schema.org), matching `hours` and the Google Business Profile. */
+  hoursSchema: [
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '00:00', closes: '23:59' },
+    { days: ['Friday', 'Saturday', 'Sunday'], opens: '08:00', closes: '21:00' },
+  ],
+
+  /** Public Google Business Profile (Maps) link. Linked in structured data so Google ties the site to the profile. */
+  googleBusinessProfileUrl: 'https://maps.google.com/maps?cid=9540129845476048266' as string | null,
 
   /**
    * Optional response-time statement shown after an estimate request, e.g.
