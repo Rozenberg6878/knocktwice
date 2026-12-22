@@ -1,4 +1,5 @@
 import type { Location, Tag } from '@/config/locations';
+import { formatPrice, pricing } from '@/config/pricing';
 
 /** Practical, conditional guidance attached to each area by tag. No local statistics or claims. */
 export const tagConsiderations: Record<Tag, { title: string; body: string }> = {
@@ -32,12 +33,31 @@ export const tagConsiderations: Record<Tag, { title: string; body: string }> = {
   },
 };
 
+/** The place name to use in headings: what residents call it, e.g. “Bradford”. */
+export const placeName = (l: Location) => l.searchName ?? l.name;
+
+export const locationTitle = (l: Location) => l.seoTitle ?? `Security Camera & Alarm Installation in ${l.name}, ON`;
+
 export function locationFaqs(l: Location) {
-  const sample = l.communities.slice(0, 3).join(', ');
+  const sample = l.communities.filter((c) => c !== l.name).slice(0, 3).join(', ');
+  const place = placeName(l);
   return [
     {
       q: `Do you install security cameras and alarms in ${l.name}?`,
-      a: `Yes. We install battery and wireless cameras, wireless burglar alarms and battery video doorbells throughout ${l.officialName}${sample ? `, including ${sample}` : ''}. Appointment availability is confirmed with your written quote.`,
+      a: `Yes. We install battery and wireless cameras, wireless burglar alarms and battery video doorbells throughout the ${l.officialName}${sample ? `, including ${sample}` : ''}. Appointment availability is confirmed with your written quote.`,
+    },
+    ...(pricing.published
+      ? [
+          {
+            q: `How much does it cost to install a security system in ${place}?`,
+            a: `Regular installation labour is ${formatPrice(pricing.cameras.first)} for the first camera and ${formatPrice(pricing.cameras.additional)} for each additional camera on the same visit, ${formatPrice(pricing.doorbell.standalone)} for a battery video doorbell on its own, and ${formatPrice(pricing.alarm.starter)} for a starter wireless alarm. Equipment, tax and any travel charge are extra, and everything is listed in your written quote.`,
+          },
+        ]
+      : []),
+    ...(l.extraFaqs ?? []),
+    {
+      q: `Do you offer alarm monitoring in ${place}?`,
+      a: 'We install self-monitored systems, which send alerts straight to your phone. We don’t provide 24/7 professional monitoring; that is a separate service with its own contract from a monitoring company.',
     },
     {
       q: `Is there a travel charge for ${l.name}?`,
@@ -45,9 +65,8 @@ export function locationFaqs(l: Location) {
     },
     {
       q: `Do you have an office in ${l.name}?`,
-      a: `No. We don’t have an office or staff based in ${l.name} — we travel to your home for each appointment. Please contact us by email or through the estimate form.`,
+      a: `No. We don’t have an office or staff based in ${l.name} — we travel to your home for each appointment. Call, email or use the estimate form to get started.`,
     },
-    ...(l.extraFaqs ?? []),
     {
       q: 'Can you install equipment I already bought?',
       a: 'Yes. Tell us the brand and model in your estimate request. We’ll confirm it suits your home and Wi-Fi before the visit, then install, connect and test it.',
@@ -56,6 +75,6 @@ export function locationFaqs(l: Location) {
 }
 
 export const metaDescriptionFor = (l: Location) => {
-  const base = `Battery security cameras, wireless alarms and video doorbells installed in ${l.name}, Ontario${l.communities.length ? ` — ${l.communities.slice(0, 3).join(', ')} and nearby` : ''}. Written quotes; any travel charge stated up front.`;
+  const base = `Battery security cameras, wireless alarms and video doorbells installed in ${placeName(l)}, Ontario${l.communities.length ? ` — ${l.communities.filter((c) => c !== placeName(l)).slice(0, 3).join(', ')} and nearby` : ''}. Written quotes; any travel charge stated up front.`;
   return base.length > 165 ? `${base.slice(0, 160).replace(/\s+\S*$/, '')}…` : base;
 };

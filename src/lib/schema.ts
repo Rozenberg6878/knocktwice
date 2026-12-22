@@ -1,5 +1,5 @@
 import { business } from '@/config/business';
-import { activeLocations } from '@/config/locations';
+import { activeLocations, locationMapUrl, type Location } from '@/config/locations';
 import { pricing } from '@/config/pricing';
 import { enabledServices, serviceHref } from '@/config/services';
 import { absoluteUrl } from './seo';
@@ -136,11 +136,20 @@ export function websiteSchema() {
   };
 }
 
+/** A municipality we serve, with its centre point and map. It marks where we work, not an office. */
+const mappedPlace = (l: Location) => ({
+  ...city(l.name),
+  geo: { '@type': 'GeoCoordinates', latitude: l.lat, longitude: l.lng },
+  hasMap: locationMapUrl(l),
+});
+
 export function serviceSchema(opts: {
   name: string;
   description: string;
   path: string;
   areas?: string[];
+  /** A single service-area page: marks up the place with its coordinates and map. */
+  place?: Location;
   serviceType?: string;
   offers?: ReturnType<typeof labourOffers>;
   about?: TopicKey[];
@@ -155,7 +164,7 @@ export function serviceSchema(opts: {
     url: absoluteUrl(opts.path),
     provider: { '@id': BUSINESS_ID },
     audience: { '@type': 'Audience', audienceType: 'Homeowners' },
-    areaServed: (opts.areas ?? activeLocations().map((l) => l.name)).map(city),
+    areaServed: opts.place ? [mappedPlace(opts.place)] : (opts.areas ?? activeLocations().map((l) => l.name)).map(city),
     ...(opts.offers?.length ? { offers: opts.offers } : {}),
     ...(opts.about?.length ? { about: opts.about.map((k) => TOPIC_ENTITIES[k]) } : {}),
   };

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { articles } from '@/content/articles';
 import { indexablePaths } from '@/lib/routes';
-import { faqSchema, labourOffers, offersFor, organizationSchema } from '@/lib/schema';
+import { faqSchema, labourOffers, offersFor, organizationSchema, serviceSchema } from '@/lib/schema';
+import { activeLocations } from '@/config/locations';
 import { pricing } from '@/config/pricing';
 
 /** Outbound links in guides may only point at these authoritative sources. */
@@ -65,6 +66,15 @@ describe('structured data', () => {
     if (!pricing.published) return;
     expect(offersFor(['doorbell']).map((o) => o.price)).toEqual([pricing.doorbell.standalone, pricing.doorbell.addOn]);
     expect(offersFor([])).toEqual([]);
+  });
+
+  it('gives every service-area page its own place, coordinates and map', () => {
+    for (const l of activeLocations()) {
+      const s = serviceSchema({ name: 'n', description: 'd', path: `/service-areas/${l.slug}`, place: l });
+      expect(s.areaServed).toHaveLength(1);
+      expect(s.areaServed[0], l.slug).toMatchObject({ name: `${l.name}, Ontario`, geo: { latitude: l.lat, longitude: l.lng } });
+      expect(JSON.stringify(s), l.slug).toContain('openstreetmap.org');
+    }
   });
 
   it('builds FAQPage markup from visible questions', () => {
