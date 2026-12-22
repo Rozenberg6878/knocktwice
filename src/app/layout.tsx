@@ -29,7 +29,11 @@ export const metadata: Metadata = {
   },
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
-    other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined,
+    other: {
+      // ChatGPT Business Hub. Public by design; keep it so the business stays verified.
+      'business-profile-verification': 'KRCt9mjHPDB5bMsGhU1R1ydiDFxV4t6gpESjBRQhJP8',
+      ...(process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : {}),
+    },
   },
   formatDetection: { telephone: false, email: false, address: false },
 };
