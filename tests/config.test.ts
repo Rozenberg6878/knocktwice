@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeLocations, locations, nearbyLocations, getLocation } from '@/config/locations';
+import { locationFaqs, locationTitle } from '@/content/locationCopy';
+import { formatPrice, pricing } from '@/config/pricing';
 import { indexablePaths } from '@/lib/routes';
 import { rateLimit, _resetRateLimits } from '@/lib/rateLimit';
 import { business } from '@/config/business';
@@ -29,6 +31,19 @@ describe('locations', () => {
   it('has unique intros (no city-name swapping)', () => {
     const intros = locations.map((l) => l.intro.replaceAll(l.name, '{CITY}'));
     expect(new Set(intros).size).toBe(intros.length);
+  });
+  it('answers cost and monitoring questions on every area page, from the price list', () => {
+    for (const l of locations) {
+      const faqs = locationFaqs(l);
+      expect(new Set(faqs.map((f) => f.q)).size, l.slug).toBe(faqs.length);
+      if (pricing.published) expect(faqs.find((f) => f.q.startsWith('How much'))?.a, l.slug).toContain(formatPrice(pricing.cameras.first));
+      expect(faqs.find((f) => f.q.startsWith('Do you offer alarm monitoring'))?.a, l.slug).toContain('We don’t provide');
+    }
+  });
+  it('has unique area titles short enough for search results', () => {
+    const titles = locations.map(locationTitle);
+    expect(new Set(titles).size).toBe(titles.length);
+    for (const l of locations.filter((x) => x.seoTitle)) expect(l.seoTitle!.length, l.slug).toBeLessThanOrEqual(52);
   });
   it('finds nearby areas by distance', () => {
     const near = nearbyLocations(getLocation('barrie')!, 3).map((l) => l.slug);

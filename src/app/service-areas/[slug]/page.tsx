@@ -5,7 +5,7 @@ import { serviceSchema, faqSchema } from '@/lib/schema';
 import { activeLocations, areaMapPoints, getLocation, locationHref, nearbyLocations, regionDescriptions, torontoCommunities } from '@/config/locations';
 import { enabledServices, serviceHref } from '@/config/services';
 import { integrations } from '@/config/integrations';
-import { locationFaqs, metaDescriptionFor, tagConsiderations } from '@/content/locationCopy';
+import { locationFaqs, locationTitle, metaDescriptionFor, placeName, tagConsiderations } from '@/content/locationCopy';
 import { Breadcrumbs, ButtonLink, Eyebrow, FaqList, JsonLd, SectionHeader, Arrow } from '@/components/ui';
 import { CtaBand, ProcessSteps } from '@/components/sections';
 import { LiveMap } from '@/components/LiveMap';
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const l = getLocation(slug);
   if (!l) return {};
   return pageMetadata({
-    title: `Security Camera & Alarm Installation in ${l.name}, ON`,
+    title: locationTitle(l),
     description: metaDescriptionFor(l),
     path: locationHref(l.slug),
     noindex: l.status !== 'published',
@@ -57,7 +57,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
                 {l.group === 'nearby' ? ' · outside the GTA' : ''}
               </Eyebrow>
               <h1 className="mt-5 text-[2.5rem] leading-[1.05] sm:text-[3.3rem]">
-                Security cameras, alarms &amp; doorbells in {l.name}
+                Security cameras, alarms &amp; doorbells in {placeName(l)}
               </h1>
               <p className="mt-6 max-w-2xl text-[1.18rem] text-muted">{l.intro}</p>
               <div className="mt-8 flex flex-col gap-3 xs:flex-row">
@@ -144,7 +144,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
 
       <section id="services-here" className="on-dark scroll-mt-24 bg-ink py-20 text-ivory" aria-labelledby="services-title">
         <div className="wrap">
-          <SectionHeader id="services-title" eyebrow="Services" title={`What we install in ${l.name}`} />
+          <SectionHeader id="services-title" eyebrow="Services" title={`What we install in ${placeName(l)}`} />
           <ul className="mt-10 border-b border-line-dark">
             {services.map((s) => (
               <li key={s.slug} className="border-t border-line-dark">

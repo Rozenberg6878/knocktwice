@@ -43,6 +43,10 @@ export type Location = {
   local: string[];
   tags: Tag[];
   extraFaqs?: { q: string; a: string }[];
+  /** The name people actually search for, when it differs from the municipality (“Bradford”). */
+  searchName?: string;
+  /** Page title for areas already close to page 1 of Google; others use the default title. */
+  seoTitle?: string;
   status: 'published' | 'draft';
   enabled: boolean;
   factsReviewed: boolean;
@@ -333,6 +337,18 @@ export const locations: Location[] = [
       'For seasonal or lake-area homes, remote viewing depends on a reliable internet connection being left on while you are away. We will talk through what happens to recording and alerts if that connection or the power drops.',
     ],
     tags: ['rural', 'detached-buildings', 'snow'],
+    searchName: 'Stouffville',
+    seoTitle: 'Security Cameras & Alarm Systems in Stouffville, ON',
+    extraFaqs: [
+      {
+        q: 'Which security cameras suit a Stouffville subdivision home?',
+        a: 'A video doorbell, a driveway camera and a back door camera cover most detached homes. Lots in newer subdivisions can be narrow, so we angle cameras and set privacy zones to keep neighbours’ windows and yards out of the picture.',
+      },
+      {
+        q: 'Do you install security systems in Ballantrae and Musselman’s Lake?',
+        a: 'Yes. We also cover Gormley, Vandorf, Bloomington and the countryside around them. For larger lots and lake-area homes, we check Wi-Fi coverage and what happens to alerts during a power or internet outage.',
+      },
+    ],
     status: 'published',
     enabled: true,
     factsReviewed: false,
@@ -408,6 +424,17 @@ export const locations: Location[] = [
       'Newer homes in north Pickering often have their router far from the front door. We check doorbell and camera signal before mounting rather than after.',
     ],
     tags: ['lakeshore', 'rural'],
+    seoTitle: 'Home Security Cameras & Alarms in Pickering, ON',
+    extraFaqs: [
+      {
+        q: 'Do you install home security in rural Pickering, including Claremont and Brougham?',
+        a: 'Yes. We cover the hamlets and rural properties in north Pickering as well as the neighbourhoods near the lake. On larger lots we start with a Wi-Fi check, because signal usually decides where a camera can go.',
+      },
+      {
+        q: 'What is a good camera setup for a house in Pickering?',
+        a: 'Start with a video doorbell at the front, a camera on the driveway and a camera on the back door. Homes with a side entrance or a walk-out basement usually need one more. We look at your layout before recommending a number.',
+      },
+    ],
     status: 'published',
     enabled: true,
     factsReviewed: false,
@@ -545,6 +572,17 @@ export const locations: Location[] = [
       'Wireless alarm sensors communicate with the alarm panel, not your Wi-Fi, so they can sometimes cover an attached garage or workshop that Wi-Fi cameras cannot reach. Range depends on the system and building materials; we test before finalizing.',
     ],
     tags: ['rural', 'detached-buildings', 'snow'],
+    seoTitle: 'Security Cameras & Alarm Systems in Uxbridge, ON',
+    extraFaqs: [
+      {
+        q: 'Which security cameras work on a rural property in Uxbridge?',
+        a: 'Battery cameras work well wherever the Wi-Fi reaches, which is usually the house and the area close to it. For a long driveway, a camera on the house aimed at the approach is often more dependable than one at the gate. We test the signal at each spot before you buy more equipment.',
+      },
+      {
+        q: 'Can one alarm cover the house and a workshop or barn?',
+        a: 'Sometimes. It depends on the distance, the building materials and the range of the alarm system you choose. We test a sensor in the outbuilding before finalizing, and tell you if a separate system would be the better answer.',
+      },
+    ],
     status: 'published',
     enabled: true,
     factsReviewed: false,
@@ -713,6 +751,17 @@ export const locations: Location[] = [
       'For properties left empty for part of the year, we help you set up alerts to the right people and explain what the system can and cannot do while the house is unattended.',
     ],
     tags: ['lakeshore', 'snow', 'rural', 'detached-buildings'],
+    seoTitle: 'Home & Cottage Security Systems in Innisfil, ON',
+    extraFaqs: [
+      {
+        q: 'What security system works for a cottage in Innisfil?',
+        a: 'A cottage that sits empty needs three things: an internet connection that stays on, cameras on the ways in, and alerts that reach someone nearby who can check. A wireless alarm adds door, window and motion sensors. We set up alerts for everyone you choose and explain what stops working if the power or internet goes out.',
+      },
+      {
+        q: 'Will battery cameras last the winter at a seasonal property?',
+        a: 'Cold shortens battery life, and a camera that sees a lot of movement drains faster. If nobody will be there to recharge it, ask us about a solar panel, a plug-in model near an existing outlet, or fewer cameras with tighter motion zones.',
+      },
+    ],
     status: 'published',
     enabled: true,
     factsReviewed: false,
@@ -736,6 +785,18 @@ export const locations: Location[] = [
       'Many newer Bradford homes have similar layouts but different router locations and siding. We test Wi-Fi at the door and driveway before mounting, so the devices stay connected after we leave.',
     ],
     tags: ['rural', 'detached-buildings', 'snow'],
+    searchName: 'Bradford',
+    seoTitle: 'Security Cameras & Alarm Systems in Bradford, ON',
+    extraFaqs: [
+      {
+        q: 'Which security cameras suit a newer home in Bradford?',
+        a: 'For many detached and semi-detached homes, a video doorbell at the front, one camera on the driveway and one on the back door cover the ways in. Battery cameras avoid running new wires through a finished house. We test the Wi-Fi at each spot before mounting anything.',
+      },
+      {
+        q: 'Can you install an alarm system on a rural property near Bond Head or Newton Robinson?',
+        a: 'Yes. Wireless door, window and motion sensors talk to the alarm panel rather than your Wi-Fi, so they suit homes with patchy coverage. The panel itself still needs an internet or cellular connection to send alerts to your phone, so we check that first.',
+      },
+    ],
     status: 'published',
     enabled: true,
     factsReviewed: false,
