@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
-import { serviceSchema } from '@/lib/schema';
+import { serviceSchema, offersFor, faqSchema, type TopicKey } from '@/lib/schema';
 import { enabledServices, getService, serviceHref } from '@/config/services';
 import { publishedLocations, locationHref } from '@/config/locations';
 import { serviceContent } from '@/content/services';
@@ -15,6 +15,14 @@ import { BringOrSupply } from '@/components/BringOrSupply';
 
 /** Services that show the "bring your own, or we supply" section and the packages. */
 const PACKAGE_SERVICES = ['security-camera-installation', 'video-doorbell-installation', 'customer-owned-equipment-installation'];
+
+const serviceTopics: Record<string, TopicKey[]> = {
+  'security-camera-installation': ['securityCamera', 'homeSecurity', 'wifi'],
+  'wireless-alarm-installation': ['securityAlarm', 'motionDetector', 'homeSecurity'],
+  'video-doorbell-installation': ['videoDoorbell', 'homeSecurity', 'wifi'],
+  'customer-owned-equipment-installation': ['securityCamera', 'videoDoorbell', 'securityAlarm'],
+  'troubleshooting-and-support': ['securityCamera', 'wifi'],
+};
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -48,7 +56,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <JsonLd data={serviceSchema({ name: s.name, description: c.metaDescription, path: serviceHref(s.slug) })} />
+      <JsonLd data={serviceSchema({ name: s.name, description: c.metaDescription, path: serviceHref(s.slug), offers: offersFor(c.priceKeys), about: serviceTopics[s.slug] })} />
+      <JsonLd data={faqSchema(c.faqs)} />
       <section className="border-b border-line">
         <div className="wrap pt-8 pb-16 lg:pb-20">
           <Breadcrumbs items={[{ name: 'Services', path: '/services' }, { name: s.navLabel, path: serviceHref(s.slug) }]} />

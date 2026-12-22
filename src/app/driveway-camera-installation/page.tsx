@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { HomeModel3D } from '@/components/HomeModel3D';
 import { pageMetadata } from '@/lib/seo';
-import { serviceSchema } from '@/lib/schema';
+import { serviceSchema, offersFor, faqSchema } from '@/lib/schema';
 import { serviceHref } from '@/config/services';
 import { equipment } from '@/config/pricing';
 import { getPackage } from '@/lib/builder';
@@ -71,7 +71,8 @@ export default function DrivewayCamerasPage() {
 
   return (
     <>
-      <JsonLd data={serviceSchema({ name: 'Driveway security camera installation', description, path })} />
+      <JsonLd data={serviceSchema({ name: 'Driveway security camera installation', description, path, offers: offersFor(['cameras', 'doorbell']), about: ['securityCamera', 'motorVehicleTheft'] })} />
+      <JsonLd data={faqSchema(faqs)} />
       <section className="border-b border-line">
         <div className="wrap pt-8 pb-16 lg:pb-20">
           <Breadcrumbs

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
-import { serviceSchema } from '@/lib/schema';
+import { serviceSchema, faqSchema } from '@/lib/schema';
 import { activeLocations, areaMapPoints, getLocation, locationHref, nearbyLocations, regionDescriptions, torontoCommunities } from '@/config/locations';
 import { enabledServices, serviceHref } from '@/config/services';
 import { integrations } from '@/config/integrations';
@@ -9,6 +9,10 @@ import { locationFaqs, metaDescriptionFor, tagConsiderations } from '@/content/l
 import { Breadcrumbs, ButtonLink, Eyebrow, FaqList, JsonLd, SectionHeader, Arrow } from '@/components/ui';
 import { CtaBand, ProcessSteps } from '@/components/sections';
 import { LiveMap } from '@/components/LiveMap';
+import { getArticle } from '@/content/articles';
+
+/** Planning guides linked from every area page, so each city page joins the advice network. */
+const areaGuides = ['how-many-security-cameras-does-a-house-need', 'security-camera-installation-cost-toronto', 'gta-home-security-checklist', 'battery-security-cameras-in-winter'];
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -41,6 +45,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
       {l.status === 'published' && (
         <JsonLd data={serviceSchema({ name: `Home security installation in ${l.name}`, description: metaDescriptionFor(l), path: locationHref(l.slug), areas: [l.name] })} />
       )}
+      {l.status === 'published' && <JsonLd data={faqSchema(locationFaqs(l))} />}
 
       <section className="border-b border-line">
         <div className="wrap pt-8 pb-16 lg:pb-20">
@@ -189,6 +194,22 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             providerName={integrations.map.providerName}
             fallbackHref={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=${l.zoom}/${l.lat}/${l.lng}`}
           />
+        </div>
+      </section>
+
+      <section className="border-b border-line py-16" aria-labelledby="guides-here">
+        <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.4fr]">
+          <SectionHeader id="guides-here" eyebrow="Planning guides" title={`Before you book in ${l.name}`} />
+          <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+            {areaGuides.map(getArticle).filter((a) => a !== undefined).map((a) => (
+              <li key={a.slug} className="border-t border-line pt-4">
+                <Link href={`/resources/${a.slug}`} className="group inline-flex items-start gap-2 font-bold hover:text-brass-deep">
+                  {a.title} <Arrow className="mt-1.5 flex-none transition-transform group-hover:translate-x-1" />
+                </Link>
+                <p className="mt-1 text-[0.98rem] text-muted">{a.summary}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

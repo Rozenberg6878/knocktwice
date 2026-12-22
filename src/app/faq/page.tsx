@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
+import { faqSchema } from '@/lib/schema';
 import { generalFaqs, serviceContent } from '@/content/services';
 import { enabledServices, serviceHref } from '@/config/services';
-import { Breadcrumbs, FaqList, SectionHeader } from '@/components/ui';
+import { Breadcrumbs, FaqList, JsonLd, SectionHeader } from '@/components/ui';
 import { CtaBand } from '@/components/sections';
 
 export const metadata = pageMetadata({
@@ -19,6 +20,7 @@ export default function FaqPage() {
   ];
   return (
     <>
+      <JsonLd data={faqSchema(groups.flatMap((g) => g.items))} />
       <section className="border-b border-line">
         <div className="wrap pt-8 pb-14">
           <Breadcrumbs items={[{ name: 'FAQ', path: '/faq' }]} />

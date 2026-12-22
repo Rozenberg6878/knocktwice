@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
-import { serviceSchema } from '@/lib/schema';
+import { serviceSchema, offersFor, faqSchema } from '@/lib/schema';
 import { serviceHref } from '@/config/services';
 import { brandPageHref, brandPages, getBrandPage } from '@/content/brandPages';
 import { Breadcrumbs, ButtonLink, CheckList, Eyebrow, FaqList, JsonLd, SectionHeader } from '@/components/ui';
@@ -28,7 +28,8 @@ export default async function BrandInstallPage({ params }: { params: Promise<{ b
 
   return (
     <>
-      <JsonLd data={serviceSchema({ name: `${b.brand} ${b.products.toLowerCase()}`, description: b.description, path })} />
+      <JsonLd data={serviceSchema({ name: `${b.brand} ${b.products.toLowerCase()}`, description: b.description, path, offers: offersFor(['cameras', 'doorbell']) })} />
+      <JsonLd data={faqSchema(b.faqs)} />
       <section className="border-b border-line">
         <div className="wrap pt-8 pb-16 lg:pb-20">
           <Breadcrumbs

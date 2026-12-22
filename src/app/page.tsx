@@ -14,7 +14,7 @@ import { business } from '@/config/business';
 import { integrations } from '@/config/integrations';
 import { LiveMap } from '@/components/LiveMap';
 import { CtaBand, Distinctions, FounderCard, IncludedList, PriceTable, ProcessSteps } from '@/components/sections';
-import { websiteSchema } from '@/lib/schema';
+import { websiteSchema, faqSchema } from '@/lib/schema';
 import { BringOrSupply } from '@/components/BringOrSupply';
 import { HomeModel3D } from '@/components/HomeModel3D';
 
@@ -37,6 +37,7 @@ export default function Home() {
   return (
     <>
       <JsonLd data={websiteSchema()} />
+      <JsonLd data={faqSchema(faqs)} />
 
       {/* HERO ------------------------------------------------------------ */}
       <section className="on-dark relative overflow-hidden bg-ink text-ivory">

@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
-import { articleSchema } from '@/lib/schema';
+import { articleSchema, faqSchema } from '@/lib/schema';
 import { articles, getArticle, type ArticleBlock } from '@/content/articles';
 import { getService, serviceHref } from '@/config/services';
-import { Breadcrumbs, DashList, Eyebrow, JsonLd, KnockMark, Arrow } from '@/components/ui';
+import { Breadcrumbs, Eyebrow, FaqList, JsonLd, KnockMark, Arrow } from '@/components/ui';
 import { CtaBand } from '@/components/sections';
 
 export const dynamicParams = false;
@@ -19,19 +20,70 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({ title: a.title, description: a.description, path: `/resources/${a.slug}`, type: 'article', publishedTime: a.published, modifiedTime: a.updated });
 }
 
+/** Renders text with [label](href) links: internal paths use Next links, external ones open in a new tab. */
+function Rich({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    const [, label, href] = m;
+    parts.push(
+      href.startsWith('/') ? (
+        <Link key={m.index} href={href} className="link">
+          {label}
+        </Link>
+      ) : (
+        <a key={m.index} href={href} className="link" target="_blank" rel="noopener">
+          {label}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ),
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return <>{parts}</>;
+}
+
 function Block({ b }: { b: ArticleBlock }) {
   switch (b.type) {
     case 'p':
-      return <p className="mt-5">{b.text}</p>;
+      return (
+        <p className="mt-5">
+          <Rich text={b.text} />
+        </p>
+      );
+    case 'answer':
+      return (
+        <p className="mt-5 border-l-2 border-ink bg-paper p-5 font-bold leading-relaxed">
+          <span className="sr-only">Short answer: </span>
+          <Rich text={b.text} />
+        </p>
+      );
     case 'h2':
       return <h2 className="mt-14 text-[1.9rem]">{b.text}</h2>;
     case 'list':
-      return <DashList className="mt-5" items={b.items} />;
+      return (
+        <ul className="mt-5 space-y-2.5">
+          {b.items.map((it) => (
+            <li key={it} className="flex gap-3">
+              <span aria-hidden="true" className="mt-[0.85rem] h-[2px] w-3 flex-none bg-current opacity-50" />
+              <span>
+                <Rich text={it} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
     case 'note':
       return (
         <aside className="my-8 flex gap-4 border-l-2 border-brass bg-paper p-5 text-[1rem]">
           <KnockMark className="mt-1 h-4 w-auto flex-none text-brass" />
-          <p>{b.text}</p>
+          <p>
+            <Rich text={b.text} />
+          </p>
         </aside>
       );
     case 'compare':
@@ -71,10 +123,18 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const a = getArticle(slug);
   if (!a) notFound();
   const path = `/resources/${a.slug}`;
-  const more = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
+  // Closest guides first: most shared services, then newest. Keeps the advice section a connected network.
+  const overlap = (x: (typeof articles)[number]) => x.related.filter((r) => a.related.includes(r)).length;
+  const more = articles
+    .filter((x) => x.slug !== a.slug)
+    .sort((x, y) => overlap(y) - overlap(x) || (y.updated ?? y.published).localeCompare(x.updated ?? x.published))
+    .slice(0, 4);
   return (
     <>
-      <JsonLd data={articleSchema({ title: a.title, description: a.description, path, published: a.published, updated: a.updated })} />
+      <JsonLd
+        data={articleSchema({ title: a.title, description: a.description, path, published: a.published, updated: a.updated, about: a.about, mentions: a.mentions, citations: a.sources })}
+      />
+      {a.faqs?.length ? <JsonLd data={faqSchema(a.faqs)} /> : null}
       <article>
         <header className="border-b border-line">
           <div className="wrap pt-8 pb-14">
@@ -94,6 +154,33 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {a.body.map((b, i) => (
               <Block key={i} b={b} />
             ))}
+            {a.faqs?.length ? (
+              <section aria-labelledby="article-faq" className="mt-14">
+                <h2 id="article-faq" className="text-[1.9rem]">
+                  Common questions
+                </h2>
+                <div className="mt-6">
+                  <FaqList items={a.faqs} />
+                </div>
+              </section>
+            ) : null}
+            {a.sources?.length ? (
+              <section aria-labelledby="article-sources" className="mt-12 text-[0.98rem]">
+                <h2 id="article-sources" className="font-sans text-[0.85rem] font-bold uppercase tracking-[0.16em] text-muted">
+                  Sources and further reading
+                </h2>
+                <ul className="mt-4 space-y-2">
+                  {a.sources.map((src) => (
+                    <li key={src.url}>
+                      <a href={src.url} className="link" target="_blank" rel="noopener">
+                        {src.name}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <p className="mt-12 border-t border-line pt-6 text-[0.95rem] text-muted">
               This article is general information, not advice for your specific equipment or home. Always follow the manufacturer’s instructions.
             </p>
