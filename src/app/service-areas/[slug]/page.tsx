@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
 import { serviceSchema, faqSchema } from '@/lib/schema';
-import { activeLocations, areaMapPoints, getLocation, locationHref, nearbyLocations, regionDescriptions, torontoCommunities } from '@/config/locations';
+import { activeLocations, areaMapPoints, getLocation, locationHref, locationMapUrl, nearbyLocations, regionDescriptions, torontoCommunities } from '@/config/locations';
 import { enabledServices, serviceHref } from '@/config/services';
 import { integrations } from '@/config/integrations';
 import { locationFaqs, locationTitle, metaDescriptionFor, placeName, tagConsiderations } from '@/content/locationCopy';
@@ -38,12 +38,13 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
   const nearby = nearbyLocations(l, 6);
   const services = enabledServices();
   const considerations = l.tags.map((t) => tagConsiderations[t]);
+  const mapCommunities = l.communities.filter((c) => c !== l.name);
   const ctaHref = `/request-an-estimate?area=${l.slug}`;
 
   return (
     <>
       {l.status === 'published' && (
-        <JsonLd data={serviceSchema({ name: `Home security installation in ${l.name}`, description: metaDescriptionFor(l), path: locationHref(l.slug), areas: [l.name] })} />
+        <JsonLd data={serviceSchema({ name: `Home security installation in ${l.name}`, description: metaDescriptionFor(l), path: locationHref(l.slug), place: l })} />
       )}
       {l.status === 'published' && <JsonLd data={faqSchema(locationFaqs(l))} />}
 
@@ -171,8 +172,12 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
       <section className="border-y border-line bg-paper py-20" aria-labelledby="map-title">
         <div className="wrap grid gap-10 lg:grid-cols-[0.8fr_1.4fr]">
           <div>
-            <SectionHeader id="map-title" eyebrow="Map" title={`${l.name} and nearby areas`} />
-            <p className="mt-5 text-muted">{regionDescriptions[l.region]}</p>
+            <SectionHeader id="map-title" eyebrow="Map" title={`Map of our ${placeName(l)} service area`} />
+            <p className="mt-5">
+              Knock Twice Security Systems installs security cameras, wireless alarms and video doorbells at homes throughout the {l.officialName}
+              {mapCommunities.length > 0 ? `, including ${mapCommunities.join(', ')}` : ''}. The map is live: drag it to move around, or zoom in to find your street.
+            </p>
+            <p className="mt-4 text-muted">{regionDescriptions[l.region]}</p>
             <h3 className="mt-8 font-sans text-[1rem] font-bold tracking-normal">Nearby areas we also serve</h3>
             <ul className="mt-3 space-y-1">
               {nearby.map((n) => (
@@ -186,13 +191,15 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             </ul>
           </div>
           <LiveMap
-            label={`Map of ${l.name} and nearby areas we serve`}
+            label={`Map of ${l.name}, Ontario and nearby areas we serve`}
+            center={[l.lat, l.lng]}
+            zoom={l.zoom}
             points={areaMapPoints(l.slug, nearby.map((n) => n.slug))}
             tileUrl={integrations.map.tileUrl}
             attribution={integrations.map.attribution}
             maxZoom={integrations.map.maxZoom}
             providerName={integrations.map.providerName}
-            fallbackHref={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=${l.zoom}/${l.lat}/${l.lng}`}
+            fallbackHref={locationMapUrl(l)}
           />
         </div>
       </section>

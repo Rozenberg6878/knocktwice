@@ -995,6 +995,10 @@ export function nearbyLocations(loc: Location, count = 5) {
 }
 
 /** Points for the live maps. `focus` marks the page's own area. */
+/** Public OpenStreetMap page centred on the area, used for “Open larger map” and structured data. */
+export const locationMapUrl = (l: Pick<Location, 'lat' | 'lng' | 'zoom'>) =>
+  `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=${l.zoom}/${l.lat}/${l.lng}`;
+
 export function areaMapPoints(focusSlug?: string, only?: string[]) {
   return activeLocations()
     .filter((l) => !only || only.includes(l.slug) || l.slug === focusSlug)
