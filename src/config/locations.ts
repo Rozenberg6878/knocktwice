@@ -995,6 +995,12 @@ export function nearbyLocations(loc: Location, count = 5) {
 }
 
 /** Points for the live maps. `focus` marks the page's own area. */
+/**
+ * When the area pages last changed in a way visitors would notice. Sent to Google in
+ * the sitemap, so only move it forward for real content changes.
+ */
+export const locationPagesUpdated = '2026-12-22';
+
 /** Public OpenStreetMap page centred on the area, used for “Open larger map” and structured data. */
 export const locationMapUrl = (l: Pick<Location, 'lat' | 'lng' | 'zoom'>) =>
   `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=${l.zoom}/${l.lat}/${l.lng}`;

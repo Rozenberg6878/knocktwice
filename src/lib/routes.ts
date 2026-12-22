@@ -1,5 +1,5 @@
 import { enabledServices, serviceHref } from '@/config/services';
-import { activeLocations, isIndexable, locationHref } from '@/config/locations';
+import { activeLocations, isIndexable, locationHref, locationPagesUpdated } from '@/config/locations';
 import { articles } from '@/content/articles';
 import { legalPages } from '@/content/legal';
 import { business } from '@/config/business';
@@ -21,12 +21,12 @@ export function indexablePaths(): Entry[] {
     { path: '/service-areas', changeFrequency: 'monthly', priority: 0.8 },
     ...activeLocations()
       .filter(isIndexable)
-      .map((l) => ({ path: locationHref(l.slug), changeFrequency: 'monthly' as const, priority: 0.7 })),
+      .map((l) => ({ path: locationHref(l.slug), lastModified: locationPagesUpdated, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { path: '/about', changeFrequency: 'yearly', priority: 0.5 },
     { path: '/contact', changeFrequency: 'yearly', priority: 0.6 },
     { path: '/request-an-estimate', changeFrequency: 'yearly', priority: 0.8 },
     { path: '/faq', changeFrequency: 'monthly', priority: 0.6 },
-    { path: '/resources', changeFrequency: 'weekly', priority: 0.6 },
+    { path: '/resources', lastModified: articles.map((a) => a.updated ?? a.published).sort().at(-1), changeFrequency: 'weekly', priority: 0.6 },
     ...articles.map((a) => ({ path: `/resources/${a.slug}`, lastModified: a.updated ?? a.published, changeFrequency: 'yearly' as const, priority: 0.6 })),
   ];
   if (business.legalPagesReviewed) {

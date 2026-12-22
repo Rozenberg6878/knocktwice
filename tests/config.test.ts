@@ -57,6 +57,9 @@ describe('sitemap rules', () => {
   it('excludes draft locations', () => {
     for (const l of activeLocations().filter((x) => x.status === 'draft')) expect(paths).not.toContain(`/service-areas/${l.slug}`);
   });
+  it('tells Google when area pages last changed', () => {
+    for (const p of indexablePaths().filter((x) => x.path.startsWith('/service-areas/'))) expect(p.lastModified, p.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
   it('includes published locations', () => expect(paths).toContain('/service-areas/toronto'));
   it('excludes unreviewed legal pages', () => {
     if (!business.legalPagesReviewed) expect(paths.some((p) => p.startsWith('/legal/'))).toBe(false);
