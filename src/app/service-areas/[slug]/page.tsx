@@ -191,6 +191,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             </ul>
           </div>
           <LiveMap
+            className="self-start"
             label={`Map of ${l.name}, Ontario and nearby areas we serve`}
             center={[l.lat, l.lng]}
             zoom={l.zoom}
