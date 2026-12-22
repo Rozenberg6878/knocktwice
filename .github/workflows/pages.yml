@@ -65,3 +65,12 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Ask Bing to re-read the site after a real change. A failure here never affects the live site.
+  notify-search:
+    if: github.event_name != 'schedule'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/indexnow.sh
